@@ -1,10 +1,10 @@
 ---
 id: TASK-240
 title: Enable Ollama thinking from settings
-status: In Progress
+status: Done
 assignee: []
-created_date: '2026-07-01 14:48'
-updated_date: '2026-07-02 09:35'
+created_date: 2026-07-01 14:48
+updated_date: '2026-11-28T11:53:00Z'
 labels:
   - settings
   - ollama
@@ -83,3 +83,9 @@ Scope expanded beyond Ollama: the setting was renamed from ollamaThinkingEnabled
 
 Also fixed: non-streaming prompts with agent/MCP tools dropped thinking because the AiServices Assistant interface returned String (langchain4j discards AiMessage.thinking() for String return types). Assistant.chat() now returns AiMessage.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged to master (feature/ollama-thinking-setting). The "Show Thinking" setting (showThinkingEnabled) turns on model thinking for Ollama and the OpenAI-compatible factories through ThinkingSupport. Thinking appears in its own ThinkingBubble in both streaming and non-streaming modes, including agent/MCP runs. All acceptance criteria met.
+<!-- SECTION:FINAL_SUMMARY:END -->

@@ -1,10 +1,10 @@
 ---
 id: TASK-288
 title: Show live progress while an agent run is in flight
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-28T09:14:00Z'
-updated_date: '2026-11-28T09:19:00Z'
+updated_date: '2026-11-28T11:53:00Z'
 labels:
   - agent
   - ui
@@ -60,3 +60,9 @@ Implementation 2026-11-28:
 - Tool events (and so the step count) are only published with agent debug logs on (AgentLoopTracker.publishLogEvent); without them the line shows elapsed time only. Changing that is out of scope.
 - Tests: AgentProgressLineTest (9). Full ./gradlew test --rerun passes (JDK 21). Not yet checked in the IDE.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged to master in #1458 (13c20d86). AgentProgressLine replaces LiveStatusLine in AiBubble. While an agent run is in flight it shows the running tool and step, a pending approval, waiting for the model, or elapsed time, refreshed every second. Tests: AgentProgressLineTest (9). All acceptance criteria met.
+<!-- SECTION:FINAL_SUMMARY:END -->

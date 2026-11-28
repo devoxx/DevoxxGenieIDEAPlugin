@@ -1,10 +1,10 @@
 ---
 id: TASK-237
 title: Chat output font zoom via CMD/Ctrl +/- keyboard shortcuts
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-06-12 14:21'
-updated_date: '2026-06-12 14:31'
+updated_date: '2026-11-28 11:55'
 labels:
   - enhancement
   - ui
@@ -63,3 +63,9 @@ created: 2026-06-12 14:31
 Manually verified working in runIde (user confirmed). Added a related tip to docusaurus/static/api/tips.json.
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged to master in #1113 (70dbcc98). CMD/Ctrl +/- zoom the chat output font through IDE actions that are enabled only while the DevoxxGenie tool window is active. Manually verified in runIde. All acceptance criteria met.
+<!-- SECTION:FINAL_SUMMARY:END -->

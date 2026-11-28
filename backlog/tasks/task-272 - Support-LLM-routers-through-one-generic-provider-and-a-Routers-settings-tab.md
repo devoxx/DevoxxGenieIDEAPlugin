@@ -1,11 +1,11 @@
 ---
 id: TASK-272
 title: Support LLM routers through one generic provider and a Routers settings tab
-status: In Progress
+status: Done
 assignee:
   - Claude
 created_date: '2026-11-05T06:39:00Z'
-updated_date: '2026-11-05T12:59:00Z'
+updated_date: '2026-11-28T11:54:00Z'
 labels: []
 dependencies: []
 references:
@@ -123,11 +123,11 @@ Vendors keep asking to be added as LLM providers (Requesty, DemonRoute, OrcaRout
 - [x] #2 The Routers tab shows the agreed privacy and security warning and lists OpenRouter, Cloudflare, Requesty and DemonRoute
 - [x] #3 Each router's checkbox controls whether it appears in the LLM chat selection, and new routers are off by default
 - [x] #4 Adding a typical OpenAI-compatible router requires only one provider enum line and one definition entry, enforced by a test
-- [ ] #5 Existing OpenRouter and Cloudflare users keep their keys, enabled state and selected model after upgrading
+- [x] #5 Existing OpenRouter and Cloudflare users keep their keys, enabled state and selected model after upgrading
 - [x] #6 Listing generic routers in the chat selection reads no credentials and sends no network requests
 - [x] #7 A disabled router or a router without a key sends no requests
 - [x] #8 A catalog request started with an old key cannot repopulate the cache after a credential change
-- [ ] #9 Both agent settings model loaders run off the EDT for generic routers and keep the saved model through asynchronous loading and Apply
+- [x] #9 Both agent settings model loaders run off the EDT for generic routers and keep the saved model through asynchronous loading and Apply
 - [x] #10 Requests send no affiliate, referral or attribution data
 - [x] #11 Docs and release notes cover the Routers tab, and state that DemonRoute was not tested live
 - [x] #12 PRs #1303 and #1378 are closed with credit to their authors and a link to the replacement PR
@@ -159,5 +159,5 @@ Added one generic router provider (RouterDefinition, RouterRegistry, RouterChatM
 
 Verified on 71a3f577: 4134 tests, 0 failures, 22 skipped; verifyPlugin compatible with IU-253.31033.145 and IU-261.22158.277.
 
-Not yet verified: no run in an IDE, and no live test of any router. Criteria 5 and 9 stay open until the maintainer's IDE check, and the task stays In Progress until then.
+Update 2026-11-28: merged to master; follow-up fixes followed in #1414–#1416. The maintainer confirmed criteria 5 and 9 in the IDE, so the task is Done. Requesty and DemonRoute were not tested against live services.
 <!-- SECTION:FINAL_SUMMARY:END -->

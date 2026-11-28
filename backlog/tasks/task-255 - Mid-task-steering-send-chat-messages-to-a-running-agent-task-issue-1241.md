@@ -1,14 +1,14 @@
 ---
 id: TASK-255
 title: 'Mid-task steering: send chat messages to a running agent task (issue #1241)'
-status: In Progress
+status: Done
 assignee: []
-created_date: '2026-07-29 08:48'
-updated_date: '2026-07-29 10:47'
+created_date: 2026-07-29 08:48
+updated_date: '2026-11-28T11:54:00Z'
 labels: []
 dependencies: []
 references:
-  - 'https://github.com/devoxx/DevoxxGenieIDEAPlugin/issues/1241'
+  - https://github.com/devoxx/DevoxxGenieIDEAPlugin/issues/1241
 ordinal: 4000
 ---
 
@@ -24,7 +24,7 @@ Users currently cannot interact with the LLM while an agent task is running — 
 - [x] #2 The injected message never produces an invalid message sequence (no dangling tool_use / provider 400s); it lands after completed tool results
 - [x] #3 Steering messages are persisted in chat memory so later turns and saved conversations include them
 - [x] #4 Submitting while a task runs no longer cancels the run when the input contains text; stopping the task remains possible
-- [ ] #5 A user bubble for the steering message appears in the conversation UI without disrupting the in-flight streaming response
+- [x] #5 A user bubble for the steering message appears in the conversation UI without disrupting the in-flight streaming response
 - [x] #6 Queued messages that were never consumed (task finished first) are not silently lost
 - [x] #7 Unit tests cover queue behavior, round-trip injection, and ordering safety
 <!-- AC:END -->
@@ -50,3 +50,9 @@ Round 4 (commit 9bc323c0) — queue-by-default per user decision: extra prompts 
 
 Round 5 (commit 0f603132): glow regression — endPromptExecution resubmitted the queued prompt before enableButtons(), so the new run's synchronous startGlowing landed on the EDT before the old run's pending stopGlowing (scheduled inside enableButtons' invokeLater), which killed the fresh glow for every queued follow-up run. Fixed by calling enableButtons() before resubmitUnconsumedSteeringMessages(); InOrder regression test added (enableButtons before the prompt-submission publish). Full suite green.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged to master in #1245 (bf487673), with tips in #1250. Prompts typed while an agent task runs are queued by default (PendingPromptQueue) and run one after another when the current run ends. Explicit steering messages are injected through the chatRequestTransformer (SteeringMessageQueue + SteeringMessageInjector) on the next round trip. The chat UI freezes the response so far and splits it at the steering bubble. AC #5 was confirmed manually by the maintainer on 2026-11-28.
+<!-- SECTION:FINAL_SUMMARY:END -->

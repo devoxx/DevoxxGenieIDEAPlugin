@@ -1,10 +1,10 @@
 ---
 id: TASK-284
 title: Open the agent run view from the chat, and export from it
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26T14:55:00Z'
-updated_date: '2026-11-28T11:26:00Z'
+updated_date: '2026-11-28T11:53:00Z'
 labels:
   - agent
   - traces
@@ -66,11 +66,11 @@ Follow-up to TASK-283. The run view is opened from the conversation history; thi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 With trace recording on, the chat toolbar has a "View agent run" action that opens TASK-283's view for the current conversation; it is hidden when recording is off and disabled with a tooltip while there is no trace yet or a response is streaming
-- [ ] #2 The run view has an Export menu with "Save as .jsonl…" and "Upload to Hugging Face…", reusing the existing export and upload code (same redaction and TruffleHog rules)
-- [ ] #3 The decision on keeping a separate toolbar upload button is recorded in the task notes and the toolbar matches it
-- [ ] #4 Tests cover the toolbar action's visible/enabled states
-- [ ] #5 Reopening the run view for a conversation that already has a run-view tab replaces that tab with a fresh snapshot (no duplicate tabs)
+- [x] #1 With trace recording on, the chat toolbar has a "View agent run" action that opens TASK-283's view for the current conversation; it is hidden when recording is off and disabled with a tooltip while there is no trace yet or a response is streaming
+- [x] #2 The run view has an Export menu with "Save as .jsonl…" and "Upload to Hugging Face…", reusing the existing export and upload code (same redaction and TruffleHog rules)
+- [x] #3 The decision on keeping a separate toolbar upload button is recorded in the task notes and the toolbar matches it
+- [x] #4 Tests cover the toolbar action's visible/enabled states
+- [x] #5 Reopening the run view for a conversation that already has a run-view tab replaces that tab with a fresh snapshot (no duplicate tabs)
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -99,3 +99,9 @@ Implementation (2026-11-28): toolbar upload button replaced by "View agent run" 
 Review (3 lenses + adversarial verify): fixed a stale-flag regression (web search, /find, CLI and ACP turns never clear isLoadingIndicatorVisible, so scanning every message disabled the button for the rest of the conversation; now only the latest real turn counts, with a test) and the Settings help text that still described the removed upload button.
 Follow-up candidate (not in scope): clear the loading/streaming flags centrally when any prompt completes; the same stale flags also keep TASK-288's progress line running after web search, /find, CLI and ACP turns.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged to master in #1457 (6c71deab). The chat toolbar's Hugging Face upload button is replaced by "View agent run" (AgentRunButtonController + AgentRunUiState), which is hidden while trace recording is off and disabled while there is no trace or a response is streaming. The run view header has an Export menu ("Save as .jsonl…", "Upload to Hugging Face…") that reuses TraceExportActions. Reopening the view replaces the conversation's existing tab (AgentRunViewer). The toolbar decision is recorded in the notes (AC #3). Tests: AgentRunButtonControllerTest and ConversationToolbarAgentRunTest.
+<!-- SECTION:FINAL_SUMMARY:END -->

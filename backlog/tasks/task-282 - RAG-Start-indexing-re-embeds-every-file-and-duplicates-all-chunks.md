@@ -1,10 +1,10 @@
 ---
 id: TASK-282
 title: 'RAG: Start indexing re-embeds every file and duplicates all chunks'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26T13:43:00Z'
-updated_date: '2026-11-26T14:06:00Z'
+updated_date: '2026-11-28T11:54:00Z'
 labels:
   - rag
   - bug
@@ -46,7 +46,7 @@ Fix: make Start indexing incremental (hash check on), always replace a file's ch
 - [x] #4 RAG settings offer a separate Rebuild index action that clears the collection and manifest, then indexes everything; Start indexing stays incremental
 - [x] #5 The progress/status text says how many files were indexed, skipped as unchanged and removed
 - [x] #6 Unit tests cover: second run is a no-op, changed file has no duplicate chunks, deleted/excluded file is pruned, rebuild clears first; written failing first
-- [ ] #7 Verified manually: after one Rebuild index, the project's collection has no duplicate (file, chunk) pairs, and a following Start indexing finishes quickly with 0 re-embedded files
+- [x] #7 Verified manually: after one Rebuild index, the project's collection has no duplicate (file, chunk) pairs, and a following Start indexing finishes quickly with 0 re-embedded files
 <!-- AC:END -->
 
 ## Implementation Plan
@@ -79,3 +79,9 @@ Full ./gradlew test --rerun (JDK 21) passes on the branch rebased onto master (2
 
 PR: https://github.com/devoxx/DevoxxGenieIDEAPlugin/pull/1451
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged to master in #1451 (b187b5a4). Start indexing is now incremental: a content-hash check skips unchanged files, and a changed file's chunks are replaced only after its new embeddings exist. Deleted and excluded files are pruned. A separate Rebuild Index button clears the index first. Each run reports indexed, unchanged, removed and failed counts. Tests: ProjectIndexerIncrementalTest. AC #7 was confirmed manually by the maintainer on 2026-11-28.
+<!-- SECTION:FINAL_SUMMARY:END -->
