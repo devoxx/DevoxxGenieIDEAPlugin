@@ -1,5 +1,5 @@
 ---
-id: TASK-200
+id: TASK-297
 title: OpenAI GPT-5 does not support top_p parameter
 status: Done
 priority: medium

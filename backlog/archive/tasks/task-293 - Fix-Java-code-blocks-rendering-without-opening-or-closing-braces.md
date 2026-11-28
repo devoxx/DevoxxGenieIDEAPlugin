@@ -1,5 +1,5 @@
 ---
-id: TASK-198
+id: TASK-293
 title: Fix Java code blocks rendering without opening or closing braces
 status: Done
 assignee: []

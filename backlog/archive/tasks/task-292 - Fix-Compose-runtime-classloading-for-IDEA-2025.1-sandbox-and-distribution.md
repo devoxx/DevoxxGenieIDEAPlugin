@@ -1,5 +1,5 @@
 ---
-id: TASK-198
+id: TASK-292
 title: Fix Compose runtime classloading for IDEA 2025.1 sandbox and distribution
 status: Done
 assignee: []

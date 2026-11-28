@@ -1,5 +1,5 @@
 ---
-id: TASK-199
+id: TASK-295
 title: Fix Copilot CLI runner unreadable error on test connection failure
 status: Done
 assignee: []

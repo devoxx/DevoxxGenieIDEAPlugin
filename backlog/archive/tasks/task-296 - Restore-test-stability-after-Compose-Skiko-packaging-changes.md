@@ -1,5 +1,5 @@
 ---
-id: TASK-199
+id: TASK-296
 title: Restore test stability after Compose/Skiko packaging changes
 status: Done
 assignee: []
@@ -11,7 +11,7 @@ labels:
   - compose
   - skiko
 dependencies:
-  - TASK-198
+  - TASK-292
 references:
   - /Users/stephan/IdeaProjects/DevoxxGenieIDEAPlugin/build.gradle.kts
 ---

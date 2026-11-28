@@ -1,5 +1,5 @@
 ---
-id: TASK-237
+id: TASK-302
 title: 'Chat input/output text should scale with IDE zoom (Appearance: Zoom IDE)'
 status: Done
 assignee: []

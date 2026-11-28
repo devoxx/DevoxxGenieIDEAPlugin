@@ -1,5 +1,5 @@
 ---
-id: TASK-200
+id: TASK-298
 title: Support AWS Bearer Token authentication for Bedrock
 status: Done
 priority: medium
