@@ -5,6 +5,12 @@ import com.devoxx.genie.model.conversation.Conversation;
 import com.devoxx.genie.model.enumarations.ModelProvider;
 import com.devoxx.genie.model.request.ChatMessageContext;
 import com.devoxx.genie.service.conversations.ConversationStorageService;
+import com.devoxx.genie.service.trace.AgentTraceBuffer;
+import com.devoxx.genie.service.trace.AgentTraceService;
+import com.devoxx.genie.service.trace.TraceEvent;
+import com.devoxx.genie.service.trace.TraceSettings;
+import com.devoxx.genie.service.trace.TruffleHogMode;
+import com.devoxx.genie.service.trace.TruffleHogOnFindings;
 import com.devoxx.genie.ui.panel.conversation.ConversationManager;
 import com.devoxx.genie.ui.topic.AppTopics;
 import com.intellij.openapi.project.Project;
@@ -22,6 +28,9 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+
+import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -144,6 +153,66 @@ class ChatServiceTest {
         Conversation savedConversation = conversationCaptor.getValue();
         assertThat(savedConversation.getMessages()).hasSize(2);
         assertThat(savedConversation.getMessages().get(1).getContent()).isEmpty();
+    }
+
+    /**
+     * TASK-286: stopping a prompt publishes CONVERSATION_TOPIC with the run's context
+     * (StreamingResponseHandlerTest / NonStreamingPromptStrategyTest). This covers the other half:
+     * saving that conversation hands the agent trace recorded so far for the turn to the writer,
+     * under the saved conversation's id.
+     */
+    @Test
+    void testOnNewConversation_PersistsTheTraceBufferedForTheTurn() {
+        String memoryKey = "hash-286-tab-1";
+        AgentTraceBuffer buffer = AgentTraceBuffer.getInstance();
+        AgentTraceService traceService = mock(AgentTraceService.class);
+        try (MockedStatic<AgentTraceService> traceServiceStatic = Mockito.mockStatic(AgentTraceService.class)) {
+            traceServiceStatic.when(AgentTraceService::getInstance).thenReturn(traceService);
+            buffer.startTurn(memoryKey, UUID.randomUUID(), tracingOn());
+            buffer.append(memoryKey, TraceEvent.user("Refactor the parser", null, 1L));
+
+            chatService.onNewConversation(stoppedRunContext());
+
+            ArgumentCaptor<Conversation> conversationCaptor = ArgumentCaptor.forClass(Conversation.class);
+            verify(storageService).addConversation(eq(project), conversationCaptor.capture());
+            verify(traceService).persistTurn(project, memoryKey, conversationCaptor.getValue().getId());
+        } finally {
+            buffer.discard(memoryKey);
+        }
+    }
+
+    @Test
+    void testOnNewConversation_NoBufferedTrace_PersistsNoTrace() {
+        AgentTraceService traceService = mock(AgentTraceService.class);
+        try (MockedStatic<AgentTraceService> traceServiceStatic = Mockito.mockStatic(AgentTraceService.class)) {
+            traceServiceStatic.when(AgentTraceService::getInstance).thenReturn(traceService);
+            AgentTraceBuffer.getInstance().discard("hash-286-tab-1");
+
+            chatService.onNewConversation(stoppedRunContext());
+
+            verify(storageService).addConversation(eq(project), any(Conversation.class));
+            verify(traceService, never()).persistTurn(any(), any(), any());
+        }
+    }
+
+    /** The context a stopped run publishes: the prompt and the (here empty) answer streamed so far. */
+    private ChatMessageContext stoppedRunContext() {
+        when(project.getLocationHash()).thenReturn("hash-286");
+        when(languageModel.getModelName()).thenReturn("qwen3");
+        when(languageModel.getProvider()).thenReturn(ModelProvider.Ollama);
+        return ChatMessageContext.builder()
+                .project(project)
+                .tabId("tab-1")
+                .userPrompt("Refactor the parser")
+                .languageModel(languageModel)
+                .aiMessage(AiMessage.from(""))
+                .executionTimeMs(4_000)
+                .build();
+    }
+
+    private static TraceSettings tracingOn() {
+        return new TraceSettings(true, 50_000, false, List.of(), TruffleHogMode.AUTO,
+                TruffleHogOnFindings.REDACT, "", false);
     }
 
     @Test
