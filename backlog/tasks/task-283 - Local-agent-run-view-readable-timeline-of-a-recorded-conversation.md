@@ -1,10 +1,10 @@
 ---
 id: TASK-283
 title: 'Local agent run view: readable timeline of a recorded conversation'
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26T14:54:00Z'
-updated_date: '2026-11-28T10:12:00Z'
+updated_date: '2026-11-28T13:14:00Z'
 labels:
   - agent
   - traces
@@ -74,11 +74,11 @@ Out of scope: aggregate statistics across runs ("Agent insights", a possible fol
 - [x] #1 "View Agent Run" in the conversation history's right-click menu opens a run view for that conversation; it is shown only when the conversation has trace rows, and the raw JSONL preview stays available from the view
 - [x] #2 The view shows each turn's user prompt and assistant steps in recorded order, with reasoning collapsed by default and each tool call shown with its arguments and its result (matched by tool-call id)
 - [x] #3 Failed tool calls are visibly marked, and long tool results are collapsed with a way to expand them
-- [ ] #4 Sub-agent steps are shown nested under the parallel_explore call that started them, labelled with their sub-agent id
+- [x] #4 Sub-agent steps are shown nested under the parallel_explore call that started them, labelled with their sub-agent id
 - [x] #5 A header summarises the run: model(s), turns, steps, tool calls, failed calls, duration and scan status; each step shows the time since the previous one
 - [x] #6 Repeated identical tool calls (same tool, same arguments) are flagged
 - [x] #7 Loading runs off the EDT; a conversation with hundreds of trace rows opens without freezing the IDE, and the layout follows the single-line row + detail pane rule
-- [ ] #8 Works in light and dark themes, with no network access or Hugging Face token
+- [x] #8 Works in light and dark themes, with no network access or Hugging Face token
 - [x] #9 Unit tests cover building the view model from StoredTraceEvents: turn grouping, call/result matching, sub-agent nesting, error and repeat detection, timing and the summary counts
 <!-- AC:END -->
 
@@ -105,4 +105,12 @@ Implementation 2026-11-26:
 - Tests: AgentRunModelBuilderTest (16), AgentRunViewTest (10), ConversationTraceStorageTest.conversationIdsWithTraces. Full ./gradlew test --rerun passes (JDK 21).
 
 2026-11-28: the right-click menu in the conversation history was hard to use: on macOS a secondary click also opened the conversation and the menu barely showed. Replaced by icon columns next to the delete icon, with tooltips: View agent run (eye icon, only on rows with a recorded trace), Export as trace (download) and Upload to Hugging Face (upload). They're shown while trace recording is on, like the bottom buttons. Column indices are named constants (COL_*).
+
+Verification 2026-11-28: AC #4 checked against a real recorded parallel_explore run (conversation 1795859775321 in the IntelliJ 2026.3 database: 191 rows, 89 from sub-agent-1:Ollama:inkling-2-mini:26b-a5b-nvfp4). Built with AgentRunModelBuilder and AgentRunTreeBuilder, the sub-agent's 21 steps sit under the parallel_explore call that started them, labelled with the sub-agent id, and no sub-agent rows are left unattached. AC #8: opening the view only reads the local SQLite database (network is used only by the Export menu's Upload to Hugging Face). Colours come from the theme (SimpleTextAttributes, JBColor with a dark variant, AllIcons). The maintainer confirmed the dark theme in the IDE.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged to master in #1453 (f89183da), with the toolbar entry point and Export menu following in TASK-284 (#1457). View Agent Run opens a read-only run view for a conversation with a recorded trace. A summary header (models, turns, steps, tool calls, failed and repeated calls, duration, scan status) sits above a single-line tree of turns → steps → tool calls, with sub-agent runs nested under the parallel_explore call that started them. A detail pane shows arguments, results and reasoning. Rows load and the model is built off the EDT. Tests: AgentRunModelBuilderTest, AgentRunViewTest and ConversationTraceStorageTest. Verified on a real parallel_explore run (AC #4), and in light and dark themes by the maintainer (AC #8).
+<!-- SECTION:FINAL_SUMMARY:END -->
