@@ -3,10 +3,10 @@ id: TASK-285
 title: >-
   Agent search_files holds the read lock for the whole search and freezes the
   IDE
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-26T15:32:00Z'
-updated_date: '2026-11-26T15:39:00Z'
+updated_date: '2026-11-28T11:52:00Z'
 labels:
   - agent
   - bug
@@ -49,7 +49,7 @@ ListFilesToolExecutor walks the tree in the same way and should be checked. The 
 - [x] #3 list_files is checked for the same pattern and fixed the same way if it holds one read action for a whole tree walk
 - [x] #4 Search results are unchanged for normal project files (same matches, order, limits and path-outside-project checks)
 - [x] #5 Tests written first: a write action can start while a search is running, and excluded folders are not searched
-- [ ] #6 Verified manually: an agent search over this repository no longer freezes the IDE
+- [x] #6 Verified manually: an agent search over this repository no longer freezes the IDE
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -60,5 +60,11 @@ Fix 2026-11-26:
 - Folders the IDE excludes or ignores are skipped (ProjectFileIndex.isExcluded, best effort: on error the folder is searched as before). SKIP_DIRS also covers .intellijPlatform.
 - ListFilesToolExecutor had the same single read action around a recursive walk (bounded by MAX_ENTRIES = 500, so less severe), and a recursive listing here filled the limit with .intellijPlatform entries. Same fix: a short read action per lookup, IDE exclusions and .intellijPlatform skipped.
 - Tests written first, failing before the fix: SearchFilesToolExecutorTest (contents read with no read action held, listings inside one; IDE-excluded folders and .intellijPlatform skipped) and ListFilesToolExecutorTest (no nested or whole-walk read action; excluded folders not listed). The SKIP_DIRS constant tests are updated. Full ./gradlew test --rerun passes (JDK 21).
-- Open: AC #6, a manual check that an agent search over this repository no longer freezes the IDE.
+- AC #6 verified manually 2026-11-28: an agent search over this repository no longer freezes the IDE.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Merged to master in #1454 (04d14711). search_files and list_files no longer hold one read action for a whole walk: each VFS lookup takes its own short read action, and file contents are read with no lock held (java.nio for local files), so write actions can run during a search. Both tools skip IDE-excluded/ignored folders (ProjectFileIndex.isExcluded) and .intellijPlatform. Tests written first (SearchFilesToolExecutorTest, ListFilesToolExecutorTest); full ./gradlew test passed on JDK 21. Manually verified (AC #6): an agent search over this repository no longer freezes the IDE.
+<!-- SECTION:FINAL_SUMMARY:END -->
