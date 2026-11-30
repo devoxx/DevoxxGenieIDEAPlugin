@@ -279,9 +279,9 @@ dependencies {
     // 2024-11-05 HTTP+SSE transport with no replacement. MCP servers are reached over stdio or
     // Streamable HTTP only; the HTTP_SSE transport type is kept as an alias for HTTP so that
     // persisted configurations still load. SSE-only servers (issue #1151) are not supported.
-    val lg4j_version = "1.24.0"
-    val lg4j_beta_version = "1.24.0-beta34"
-    val awsSdkVersion = "2.59.8"
+    val lg4j_version = "1.24.1"
+    val lg4j_beta_version = "1.24.1-beta34"
+    val awsSdkVersion = "2.59.10"
     val retrofitVersion = "3.0.0"
     val sqliteVersion = "3.54.1.0"
     val dockerJavaVersion = "3.7.1"
@@ -306,7 +306,7 @@ dependencies {
     val junitJupiterVersion = "6.1.3"
     val junitPlatformVersion = "6.1.3"
     val lombokVersion = "1.18.48"
-    val mockitoVersion = "5.24.0"
+    val mockitoVersion = "5.25.0"
     val mockitoInlineVersion = "5.2.0"
     val assertjVersion = "3.27.7"
     val mockwebserverVersion = "5.5.1"
