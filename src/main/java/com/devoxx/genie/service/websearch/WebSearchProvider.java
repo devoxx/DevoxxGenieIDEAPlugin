@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 public enum WebSearchProvider {
     TAVILY,
     KEENABLE,
+    YOU,
     PARALLEL,
     GOOGLE;
 

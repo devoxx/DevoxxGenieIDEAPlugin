@@ -30,6 +30,7 @@ class WebSearchDeprecationTest {
     void otherProviders_areNotDeprecated() {
         assertThat(WebSearchProviderRegistry.definition(WebSearchProvider.TAVILY).deprecation()).isNull();
         assertThat(WebSearchProviderRegistry.definition(WebSearchProvider.KEENABLE).deprecation()).isNull();
+        assertThat(WebSearchProviderRegistry.definition(WebSearchProvider.YOU).deprecation()).isNull();
     }
 
     @Test

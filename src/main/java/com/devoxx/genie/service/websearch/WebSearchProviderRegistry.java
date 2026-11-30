@@ -63,6 +63,17 @@ public final class WebSearchProviderRegistry {
             FeatureId.WEB_SEARCH_KEENABLE,
             config -> keenableEngine(config, null));
 
+    // Optional key: without one, You.com's public keyless endpoint is used.
+    private static final WebSearchProviderDefinition YOU = new WebSearchProviderDefinition(
+            WebSearchProvider.YOU,
+            "You.com",
+            "https://you.com/docs/api-reference/search/v1-search",
+            "Works without an API key (free, rate-limited to about 100 searches per day). Add a key for higher limits.",
+            List.of(new WebSearchCredentialField(CredentialKey.YOU_SEARCH_KEY, "API key (optional)",
+                    "https://you.com/docs/api-reference/search/v1-search", false)),
+            FeatureId.WEB_SEARCH_YOU,
+            config -> youComEngine(config, null, null));
+
     // Parallel's REST Search API (not its MCP server); requires a key (TASK-277.5, #1423).
     private static final WebSearchProviderDefinition PARALLEL = new WebSearchProviderDefinition(
             WebSearchProvider.PARALLEL,
@@ -75,7 +86,7 @@ public final class WebSearchProviderRegistry {
             config -> parallelEngine(config, null));
 
     private static final Map<WebSearchProvider, WebSearchProviderDefinition> DEFINITIONS =
-            byProvider(TAVILY, GOOGLE, KEENABLE, PARALLEL);
+            byProvider(TAVILY, GOOGLE, KEENABLE, YOU, PARALLEL);
 
     private WebSearchProviderRegistry() {
     }
@@ -109,6 +120,16 @@ public final class WebSearchProviderRegistry {
         return new KeenableWebSearchEngine(config.credential(CredentialKey.KEENABLE_SEARCH_KEY),
                 baseUrl == null ? KeenableWebSearchEngine.DEFAULT_BASE_URL : baseUrl,
                 KeenableWebSearchEngine.defaultHttpClient());
+    }
+
+    /** Builds a You.com engine; test URLs are null in production and point at a stub server in tests. */
+    static @NotNull YouComWebSearchEngine youComEngine(@NotNull WebSearchConfig config,
+                                                       String keylessUrl,
+                                                       String keyedUrl) {
+        return new YouComWebSearchEngine(config.credential(CredentialKey.YOU_SEARCH_KEY),
+                keylessUrl == null ? YouComWebSearchEngine.DEFAULT_KEYLESS_URL : keylessUrl,
+                keyedUrl == null ? YouComWebSearchEngine.DEFAULT_KEYED_URL : keyedUrl,
+                YouComWebSearchEngine.defaultHttpClient());
     }
 
     /** Builds a Parallel engine; {@code baseUrl} is null in production and points at a stub server in tests. */

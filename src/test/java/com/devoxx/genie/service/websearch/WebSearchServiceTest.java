@@ -30,7 +30,7 @@ class WebSearchServiceTest {
     @Test
     void providersAreListedWithTheDeprecatedOneLast() {
         assertThat(WebSearchProviderRegistry.all()).extracting(WebSearchProviderDefinition::provider)
-                .containsExactly(WebSearchProvider.TAVILY, WebSearchProvider.KEENABLE, WebSearchProvider.PARALLEL,
+                .containsExactly(WebSearchProvider.TAVILY, WebSearchProvider.KEENABLE, WebSearchProvider.YOU, WebSearchProvider.PARALLEL,
                         WebSearchProvider.GOOGLE);
     }
 
@@ -106,6 +106,13 @@ class WebSearchServiceTest {
         @Test
         void keenableWithoutAKey_isReady_becauseItsKeyIsOptional() {
             WebSearchReadiness readiness = WebSearchService.readiness(config(WebSearchProvider.KEENABLE, Map.of()));
+
+            assertThat(readiness.isReady()).isTrue();
+        }
+
+        @Test
+        void youWithoutAKey_isReady_becauseItsKeyIsOptional() {
+            WebSearchReadiness readiness = WebSearchService.readiness(config(WebSearchProvider.YOU, Map.of()));
 
             assertThat(readiness.isReady()).isTrue();
         }

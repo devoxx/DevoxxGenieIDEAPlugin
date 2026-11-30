@@ -36,6 +36,8 @@ public enum CredentialKey {
     TAVILY_SEARCH_KEY    ("tavilySearchKey"),
     // Added after the plaintext-to-PasswordSafe migration: no legacy XML field exists for it (TASK-277.3).
     KEENABLE_SEARCH_KEY  ("keenableSearchKey"),
+    // Added after the plaintext-to-PasswordSafe migration: no legacy XML field exists for it.
+    YOU_SEARCH_KEY       ("youSearchKey"),
     PARALLEL_SEARCH_KEY  ("parallelSearchKey"),
     // Agent trace upload to Hugging Face (TASK-280); added after the migration, no legacy XML field.
     HUGGING_FACE_TOKEN   ("huggingFaceToken");

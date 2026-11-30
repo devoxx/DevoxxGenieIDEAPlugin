@@ -1,8 +1,8 @@
 ---
 sidebar_position: 5
 title: Web Search Integration - DevoxxGenie for IntelliJ IDEA
-description: Ground LLM answers in live web results in DevoxxGenie. Choose a web search provider (Tavily, Keenable, Parallel or Google Custom Search) for /search and the agent's web_search tool.
-keywords: [devoxxgenie, web search, web search provider, tavily, keenable, parallel, google custom search, /search, agent mode, web_search tool]
+description: Ground LLM answers in live web results in DevoxxGenie. Choose a web search provider (Tavily, Keenable, You.com, Parallel or Google Custom Search) for /search and the agent's web_search tool.
+keywords: [devoxxgenie, web search, web search provider, tavily, keenable, you.com, parallel, google custom search, /search, agent mode, web_search tool]
 image: /img/devoxxgenie-social-card.jpg
 ---
 
@@ -42,11 +42,12 @@ Web search uses **one provider at a time**. Pick it in the **Provider** dropdown
 |----------|---------------|-------|
 | **Tavily** | A Tavily API key | Search API built for LLMs. |
 | **Keenable** | Nothing (an API key is optional) | Works without signing up; free searches are rate-limited per network. Add a key for higher limits. Available after v1.18.0. |
+| **You.com** | Nothing (an API key is optional) | Works without signing up; free searches are rate-limited to about 100 requests per day. Add a `YDC_API_KEY` for higher limits. |
 | **Parallel** | A Parallel API key | Web search API built for AI agents; billed to your Parallel account. Available after v1.18.0. |
 | **Google Custom Search** *(deprecated)* | A Google API key **and** a Programmable Search Engine ID | Closed to new customers; **stops working on January 1, 2027**. See [Google Custom Search is deprecated](#google-custom-search-is-deprecated). |
 | **None** | — | Web search is off for `/search` and the agent tool. |
 
-New to web search? **Keenable** needs no account; **Tavily** and **Parallel** need an API key.
+New to web search? **Keenable** or **You.com** need no account; **Tavily** and **Parallel** need an API key.
 
 Only the selected provider's fields are shown. Keys you entered for other providers are kept, so you can switch back without typing them again. Keys are stored in IntelliJ's credential store (PasswordSafe), not in the settings XML.
 
