@@ -42,7 +42,7 @@ Web search uses **one provider at a time**. Pick it in the **Provider** dropdown
 |----------|---------------|-------|
 | **Tavily** | A Tavily API key | Search API built for LLMs. |
 | **Keenable** | Nothing (an API key is optional) | Works without signing up; free searches are rate-limited per network. Add a key for higher limits. Available after v1.18.0. |
-| **You.com** | Nothing (an API key is optional) | Works without signing up; free searches are rate-limited to about 100 requests per day. Add a `YDC_API_KEY` for higher limits. |
+| **You.com** | Nothing (an API key is optional) | Works without signing up; free searches are rate-limited to about 100 requests per day. Add a You.com API key for higher limits. |
 | **Parallel** | A Parallel API key | Web search API built for AI agents; billed to your Parallel account. Available after v1.18.0. |
 | **Google Custom Search** *(deprecated)* | A Google API key **and** a Programmable Search Engine ID | Closed to new customers; **stops working on January 1, 2027**. See [Google Custom Search is deprecated](#google-custom-search-is-deprecated). |
 | **None** | — | Web search is off for `/search` and the agent tool. |
@@ -67,8 +67,8 @@ Google has closed its Custom Search JSON API to new customers and discontinues i
 
 What this means in DevoxxGenie:
 
-- **New setups:** choose **Keenable** (no account needed) or **Tavily**. Google is listed last, marked *(deprecated)*, and is never selected by default.
-- **Already using Google:** it keeps working until January 1, 2027. While it is selected, Settings → Web search shows a warning with the date. Switch to Keenable or Tavily before then.
+- **New setups:** choose **Keenable** or **You.com** (no account needed), or **Tavily**. Google is listed last, marked *(deprecated)*, and is never selected by default.
+- **Already using Google:** it keeps working until January 1, 2027. While it is selected, Settings → Web search shows a warning with the date. Switch to Keenable, You.com or Tavily before then.
 - **When Google fails:** `/search`, the agent's `web_search` tool and **Test search** explain that the API is being (or has been) discontinued and suggest another provider, instead of showing a raw error.
 
 ## Setting Up Web Search
@@ -103,6 +103,21 @@ Without a key, DevoxxGenie uses Keenable's free public search. It is rate-limite
 To raise the limit, get a free API key from [keenable.ai](https://keenable.ai), which gives you 100K searches per month, and paste it into **Keenable API key (optional)**. With a key, searches go to Keenable's authenticated endpoint. If the key is wrong, DevoxxGenie tells you it was rejected; clear the field to go back to free keyless search.
 
 Requests identify themselves as DevoxxGenie. The API key is only ever sent to Keenable, never to another site after a redirect.
+
+### You.com Setup
+
+You.com also works with no setup:
+
+1. Select **You.com** as the provider
+2. Click **Test search** to check it, then **Apply**
+
+Without a key, DevoxxGenie uses You.com's free public search, which allows about 100 searches per day. When that quota is used up you'll see:
+
+> You.com's free search quota was reached (about 100 requests per day). Try again later, or add a You.com API key in Settings → DevoxxGenie → Web search for a higher limit.
+
+For a higher limit, create a You.com API key and paste it into **API key (optional)**. The settings page links to [You.com's Search API documentation](https://you.com/docs/api-reference/search/v1-search). With a key, searches go to You.com's authenticated Search API. If the key is wrong, DevoxxGenie tells you it was rejected; clear the field to go back to free keyless search.
+
+The API key is only ever sent to You.com, never to another site after a redirect.
 
 ### Parallel Setup
 
@@ -309,7 +324,7 @@ If `/search` answers *No web results found*:
 #### API Key Issues
 
 1. Re-enter the key in **Settings → Web search** and run **Test search**
-2. Check that the key is active in your provider account (Tavily or Google Cloud)
+2. Check that the key is active in your provider account (for example Tavily, You.com, Parallel or Google Cloud)
 3. Ensure billing is set up if your provider requires it
 4. Check for restrictions on the key (IP, usage limits)
 
