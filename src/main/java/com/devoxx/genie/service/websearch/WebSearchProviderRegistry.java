@@ -67,10 +67,10 @@ public final class WebSearchProviderRegistry {
     private static final WebSearchProviderDefinition YOU = new WebSearchProviderDefinition(
             WebSearchProvider.YOU,
             "You.com",
-            "https://you.com/docs/api-reference/search/v1-search",
+            "https://you.com/platform/api-keys",
             "Works without an API key (free, rate-limited to about 100 searches per day). Add a key for higher limits.",
             List.of(new WebSearchCredentialField(CredentialKey.YOU_SEARCH_KEY, "API key (optional)",
-                    "https://you.com/docs/api-reference/search/v1-search", false)),
+                    "https://you.com/platform/api-keys", false)),
             FeatureId.WEB_SEARCH_YOU,
             config -> youComEngine(config, null, null));
 

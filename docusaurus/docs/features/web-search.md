@@ -115,7 +115,7 @@ Without a key, DevoxxGenie uses You.com's free public search, which allows about
 
 > You.com's free search quota was reached (about 100 requests per day). Try again later, or add a You.com API key in Settings → DevoxxGenie → Web search for a higher limit.
 
-For a higher limit, create a You.com API key and paste it into **API key (optional)**. The settings page links to [You.com's Search API documentation](https://you.com/docs/api-reference/search/v1-search). With a key, searches go to You.com's authenticated Search API. If the key is wrong, DevoxxGenie tells you it was rejected; clear the field to go back to free keyless search.
+For a higher limit, create an API key at [you.com/platform/api-keys](https://you.com/platform/api-keys) and paste it into **API key (optional)**. With a key, searches go to You.com's authenticated Search API. If the key is wrong, DevoxxGenie tells you it was rejected; clear the field to go back to free keyless search.
 
 The API key is only ever sent to You.com, never to another site after a redirect.
 
