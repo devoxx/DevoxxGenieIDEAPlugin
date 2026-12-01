@@ -3,12 +3,10 @@ package com.devoxx.genie.ui.component;
 import com.devoxx.genie.model.request.SemanticFile;
 import com.devoxx.genie.ui.listener.FileRemoveListener;
 import com.devoxx.genie.ui.util.DevoxxGenieIconsUtil;
+import com.devoxx.genie.ui.util.EditorOpener;
 import com.devoxx.genie.ui.util.FileTypeIconUtil;
 import com.devoxx.genie.util.FileUtil;
 import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.editor.Editor;
-import com.intellij.openapi.fileEditor.FileEditorManager;
-import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -138,9 +136,7 @@ public class FileEntryComponent extends JPanel {
         }
 
         private void openFileInEditor (Project project, VirtualFile file){
-            ApplicationManager.getApplication().invokeLater(() -> {
-                FileEditorManager.getInstance(project).openFile(file, true);
-            });
+            ApplicationManager.getApplication().invokeLater(() -> EditorOpener.open(project, file, true));
         }
 
         /**
@@ -157,19 +153,14 @@ public class FileEntryComponent extends JPanel {
                         String filePath = virtualFile.getCanonicalPath();
                         VirtualFile freshVirtualFile = VirtualFileManager.getInstance().findFileByNioPath(new File(filePath).toPath());
                         if (freshVirtualFile != null && freshVirtualFile.exists()) {
-                            FileEditorManagerEx.getInstance(project).openFile(freshVirtualFile, true, true);
+                            EditorOpener.open(project, freshVirtualFile, true);
                         }
                     } else {
                         VirtualFile originalFile = virtualFile.getUserData(ORIGINAL_FILE_KEY);
                         if (originalFile != null) {
-                            FileEditorManager fileEditorManager = FileEditorManager.getInstance(project);
-                            fileEditorManager.openFile(originalFile, true);
-                            Editor editor = fileEditorManager.getSelectedTextEditor();
-                            if (editor != null) {
-                                highlightSelectedText(virtualFile, editor);
-                            }
+                            openAndHighlightSelectedText(project, originalFile, virtualFile);
                         } else {
-                            FileEditorManager.getInstance(project).openFile(virtualFile, true);
+                            EditorOpener.open(project, virtualFile, true);
                         }
                     }
                 } catch (Exception e) {
@@ -179,17 +170,22 @@ public class FileEntryComponent extends JPanel {
         }
 
         /**
-         * Highlight the selected text in the editor.
+         * Open the original file and, when the attached snippet recorded a selection, select it again.
          *
-         * @param virtualFile the virtual file
-         * @param editor      the editor
+         * @param project      the project
+         * @param originalFile the file the snippet came from
+         * @param snippetFile  the attached snippet carrying the selection
          */
-        private static void highlightSelectedText(@NotNull VirtualFile virtualFile, Editor editor){
-            String selectedText = virtualFile.getUserData(SELECTED_TEXT_KEY);
-            Integer selectionStart = virtualFile.getUserData(SELECTION_START_KEY);
-            Integer selectionEnd = virtualFile.getUserData(SELECTION_END_KEY);
+        private static void openAndHighlightSelectedText(@NotNull Project project,
+                                                         @NotNull VirtualFile originalFile,
+                                                         @NotNull VirtualFile snippetFile) {
+            String selectedText = snippetFile.getUserData(SELECTED_TEXT_KEY);
+            Integer selectionStart = snippetFile.getUserData(SELECTION_START_KEY);
+            Integer selectionEnd = snippetFile.getUserData(SELECTION_END_KEY);
             if (selectedText != null && selectionStart != null && selectionEnd != null) {
-                editor.getSelectionModel().setSelection(selectionStart, selectionEnd);
+                EditorOpener.openAndSelect(project, originalFile, selectionStart, selectionEnd);
+            } else {
+                EditorOpener.open(project, originalFile, true);
             }
         }
 

@@ -115,12 +115,12 @@ The project requires **JDK 21** (JDK 25 breaks the Gradle build). Set `JAVA_HOME
 
 ```bash
 export JAVA_HOME=~/.sdkman/candidates/java/21-zulu
-./gradlew buildPlugin   # regenerates application.properties, but packages the old one
-./gradlew buildPlugin   # packages the regenerated file: this zip is the release asset
+./gradlew buildPlugin   # regenerates application.properties before packaging it
 ```
 
-The build is run twice because `updateProperties` rewrites `application.properties` after
-the jar is packaged, so the first zip after a version bump still bundles the previous version.
+`processResources` depends on `updateProperties`, so one build bundles the new version
+(before TASK-308 it took two builds, and the settings page read the version from internal
+plugin-manager API to work around it).
 
 This produces `build/distributions/DevoxxGenie-X.Y.Z.zip`. Confirm the zip name matches the
 new version before continuing — a mismatch means the version bump didn't take. Then confirm

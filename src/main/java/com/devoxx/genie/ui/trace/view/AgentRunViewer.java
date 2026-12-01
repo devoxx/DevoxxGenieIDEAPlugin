@@ -5,6 +5,7 @@ import com.devoxx.genie.service.conversations.ConversationStorageService;
 import com.devoxx.genie.service.trace.StoredTraceEvent;
 import com.devoxx.genie.service.trace.view.AgentRun;
 import com.devoxx.genie.service.trace.view.AgentRunModelBuilder;
+import com.devoxx.genie.ui.util.EditorOpener;
 import com.devoxx.genie.ui.util.NotificationUtil;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.fileEditor.FileEditorManager;
@@ -62,7 +63,7 @@ public final class AgentRunViewer {
                 FileEditorManager editors = FileEditorManager.getInstance(project);
                 List<VirtualFile> previous = runTabsOf(editors.getOpenFiles(), conversation.getId());
                 // Open the fresh tab first so focus moves straight to it, then close the stale ones.
-                editors.openFile(new AgentRunFile(conversation, loaded), true);
+                EditorOpener.open(project, new AgentRunFile(conversation, loaded), true);
                 previous.forEach(editors::closeFile);
             });
         });

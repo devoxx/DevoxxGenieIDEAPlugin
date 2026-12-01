@@ -48,6 +48,22 @@ class StsConverterTest {
     }
 
     @Test
+    void nullFields_areLeftOutOfTheJsonl() {
+        // An assistant step with no text and a tool call with no model produce null fields; the
+        // Hub's STS reader expects them absent, not "null" (TASK-308 keeps this when replacing the
+        // deprecated Jackson inclusion setter).
+        List<StoredTraceEvent> events = List.of(
+                row(TraceEvent.user("Fix it", null, 1)),
+                row(TraceEvent.assistant(null, null,
+                        List.of(new TraceEvent.ToolCall("call_1", "read_file", "{}")), null, null, 2)),
+                row(TraceEvent.tool("call_1", "read_file", "class A {}", false, null, 3)));
+
+        String jsonl = StsConverter.convert(conversation(), events, OPTIONS).jsonl();
+
+        assertThat(jsonl).isNotBlank().doesNotContain(":null");
+    }
+
+    @Test
     void agentTrace_becomesHeaderPlusUserAssistantToolMessages() throws Exception {
         List<StoredTraceEvent> events = List.of(
                 row(TraceEvent.user("Fix the failing test", null, 1)),

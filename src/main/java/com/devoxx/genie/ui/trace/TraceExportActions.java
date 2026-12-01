@@ -6,13 +6,13 @@ import com.devoxx.genie.service.trace.TraceSettings;
 import com.devoxx.genie.service.trace.hf.HfUploadSettings;
 import com.devoxx.genie.service.trace.hf.TraceUploadService;
 import com.devoxx.genie.ui.settings.DevoxxGenieStateService;
+import com.devoxx.genie.ui.util.EditorOpener;
 import com.devoxx.genie.ui.util.NotificationUtil;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.fileChooser.FileChooser;
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
 import com.intellij.openapi.fileChooser.FileChooserFactory;
 import com.intellij.openapi.fileChooser.FileSaverDescriptor;
-import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.Project;
@@ -56,7 +56,7 @@ public final class TraceExportActions {
                 LightVirtualFile file = new LightVirtualFile(conversation.getId() + ".jsonl",
                         prepared.get(0).sts().jsonl());
                 file.setWritable(false);
-                FileEditorManager.getInstance(project).openFile(file, true);
+                EditorOpener.open(project, file, true);
             });
         });
     }

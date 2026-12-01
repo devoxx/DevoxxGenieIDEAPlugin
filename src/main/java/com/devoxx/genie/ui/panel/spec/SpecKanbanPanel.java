@@ -4,6 +4,7 @@ import com.devoxx.genie.model.spec.AcceptanceCriterion;
 import com.devoxx.genie.model.spec.TaskSpec;
 import com.devoxx.genie.service.spec.BacklogConfigService;
 import com.devoxx.genie.service.spec.SpecService;
+import com.devoxx.genie.ui.util.EditorOpener;
 import com.devoxx.genie.ui.util.ThemeDetector;
 import com.devoxx.genie.ui.webview.JCEFChecker;
 import com.devoxx.genie.ui.webview.WebServer;
@@ -11,7 +12,6 @@ import com.devoxx.genie.ui.webview.handler.WebViewJavaScriptExecutor;
 import com.devoxx.genie.ui.webview.template.KanbanTemplate;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.SimpleToolWindowPanel;
 import com.intellij.openapi.vfs.LocalFileSystem;
@@ -183,7 +183,7 @@ public class SpecKanbanPanel extends SimpleToolWindowPanel implements Disposable
             if (spec != null && spec.getFilePath() != null) {
                 VirtualFile vf = LocalFileSystem.getInstance().findFileByPath(spec.getFilePath());
                 if (vf != null) {
-                    FileEditorManager.getInstance(project).openFile(vf, true);
+                    EditorOpener.open(project, vf, true);
                 }
             }
         });

@@ -85,6 +85,8 @@ tasks.jacocoTestReport {
 tasks.test {
     finalizedBy(tasks.jacocoTestReport)
     forkEvery = 10
+    // PropertiesServiceTest checks the bundled application.properties carries this version (TASK-308).
+    systemProperty("devoxxgenie.projectVersion", version.toString())
 }
 
 tasks.register("updateProperties") {
@@ -117,6 +119,13 @@ tasks.register("updateProperties") {
             println("application.properties file not found!")
         }
     }
+}
+
+// Generate application.properties before it is copied into the resources, so every jar (and every
+// test run) carries the current version. Depending on it only from buildPlugin packaged the stale
+// file, so the first build after a version bump shipped the previous version (#1374, TASK-308).
+tasks.named("processResources") {
+    dependsOn("updateProperties")
 }
 
 tasks.named<Zip>("buildPlugin") {
