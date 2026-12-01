@@ -132,10 +132,33 @@ unzip -p /tmp/devoxxgenie-release-check.jar application.properties   # expect ve
 rm /tmp/devoxxgenie-release-check.jar
 ```
 
+### Verify platform API usage
+
+The Marketplace verifier checks every release against each supported IDE and reports internal and
+deprecated API usage. Run the same check locally before tagging, so a release doesn't ship new
+warnings (see "IntelliJ Platform API Usage" in `CLAUDE.md`). It takes a few minutes and checks each
+IDE in `pluginVerifierUnifiedIdeVersions`:
+
+```bash
+./gradlew verifyPlugin > /tmp/devoxxgenie-verify.log 2>&1
+grep -E '^Plugin com.devoxx.genie' /tmp/devoxxgenie-verify.log                 # one summary line per IDE
+grep -n -A6 -E '^(Internal|Deprecated) API usages' /tmp/devoxxgenie-verify.log  # details, if any
+```
+
+Judge the result by the summary lines, not the exit code. The task currently fails because of 2 known
+"compatibility problems" on 263 (`com.intellij.openapi.vcs.checkin`, from `VcsCheckinHandlerFactory`),
+which are a local-verifier artefact. Expected: each IDE is `Compatible` or shows only those 2
+problems, with no "usage of internal API" and no "usage of deprecated API".
+
+If the log reports any internal or deprecated usage, or any other compatibility problem, **stop**.
+Show the user the summary lines and the details, and let them decide whether to fix it first or
+release anyway. Don't continue to Step 7 on your own.
+
 ## Step 7 — Commit, tag, and push (confirm first)
 
 Pushing and tagging are hard to undo and are outward-facing, so **show the user the staged
-diff and the planned tag, and get an explicit go-ahead** before running this step.
+diff, the planned tag and the verifier's per-IDE summary lines, and get an explicit go-ahead**
+before running this step.
 
 ```bash
 git add build.gradle.kts src/main/resources/application.properties \
