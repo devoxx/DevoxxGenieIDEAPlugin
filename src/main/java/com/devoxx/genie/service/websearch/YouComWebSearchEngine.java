@@ -18,14 +18,10 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.Optional;
 
 /**
  * In-repo {@link WebSearchEngine} for You.com. Works without an API key against
@@ -40,9 +36,9 @@ public class YouComWebSearchEngine implements WebSearchEngine {
 
     static final String DEFAULT_KEYLESS_URL = "https://api.you.com/v1/agents/search";
     static final String DEFAULT_KEYED_URL = "https://ydc-index.io/v1/search";
+    /** Identifies this integration to You.com. Other engines send {@link WebSearchHttp#USER_AGENT}. */
     static final String USER_AGENT = "youdotcom-integration/devoxx-DevoxxGenieIDEAPlugin";
     private static final int MAX_RESULTS = 50;
-    private static final int MAX_REDIRECTS = 5;
     private static final String SETTINGS = WebSearchReadiness.SETTINGS_PATH;
 
     private final HttpClient httpClient;
@@ -79,9 +75,9 @@ public class YouComWebSearchEngine implements WebSearchEngine {
         boolean keyed = usesApiKey();
         URI start = URI.create(keyed ? keyedUrl : keylessRequestUrl(webSearchRequest.searchTerms(), limit));
 
-        HttpResponse<String> response;
+        WebSearchHttp.FollowResult followed;
         try {
-            response = send(start, keyed ? keyedBody(webSearchRequest.searchTerms(), limit) : null, keyed);
+            followed = send(start, keyed ? keyedBody(webSearchRequest.searchTerms(), limit) : null, keyed);
         } catch (IOException e) {
             throw new WebSearchProviderException(WebSearchProviderException.Kind.FAILED,
                     "Could not reach You.com (" + e.getClass().getSimpleName()
@@ -91,8 +87,8 @@ public class YouComWebSearchEngine implements WebSearchEngine {
             throw new WebSearchProviderException(WebSearchProviderException.Kind.FAILED,
                     "You.com search was interrupted.", e);
         }
-        checkStatus(response.statusCode(), keyed);
-        return parse(response.body(), limit);
+        checkStatus(followed.response().statusCode(), keyed, followed.keyDropped());
+        return parse(followed.response().body(), limit);
     }
 
     private String keylessRequestUrl(String query, int limit) {
@@ -108,7 +104,7 @@ public class YouComWebSearchEngine implements WebSearchEngine {
         return body.toString();
     }
 
-    private static void checkStatus(int status, boolean keyed) {
+    private static void checkStatus(int status, boolean keyed, boolean keyDropped) {
         if (status >= 200 && status < 300) {
             return;
         }
@@ -119,6 +115,11 @@ public class YouComWebSearchEngine implements WebSearchEngine {
                       + "You.com API key in " + SETTINGS + " for a higher limit.", null);
         }
         if (status == 401 || status == 403) {
+            if (keyDropped) {
+                throw new WebSearchProviderException(WebSearchProviderException.Kind.FAILED,
+                        "You.com search was redirected to another host and the request was refused (HTTP "
+                                + status + "). The API key was not sent to that host.", null);
+            }
             throw new WebSearchProviderException(WebSearchProviderException.Kind.UNAUTHORIZED, keyed
                     ? "You.com rejected the API key (HTTP " + status + "). Check it in " + SETTINGS
                       + ", or clear it to use free keyless search."
@@ -129,66 +130,34 @@ public class YouComWebSearchEngine implements WebSearchEngine {
                 "You.com search failed (HTTP " + status + "). Try again later.", null);
     }
 
-    private HttpResponse<String> send(URI uri, @Nullable String body, boolean sendKey)
+    private WebSearchHttp.FollowResult send(URI uri, @Nullable String body, boolean sendKey)
             throws IOException, InterruptedException {
-        URI current = uri;
-        boolean includeKey = sendKey;
-        for (int i = 0; i <= MAX_REDIRECTS; i++) {
-            HttpRequest.Builder builder = HttpRequest.newBuilder(current)
-                    .timeout(Duration.ofSeconds(30))
-                    .header("Accept", "application/json")
-                    .header("User-Agent", USER_AGENT);
-            if (body != null) {
-                builder.header("Content-Type", "application/json")
-                        .POST(HttpRequest.BodyPublishers.ofString(body));
-            } else {
-                builder.GET();
-            }
-            if (includeKey) {
-                builder.header("X-API-Key", apiKey);
-            }
-            HttpResponse<String> response = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString());
-            Optional<URI> redirected = redirectUri(current, response);
-            if (redirected.isEmpty()) {
-                return response;
-            }
-            URI next = redirected.get();
-            if (includeKey && !sameOrigin(current, next)) {
-                includeKey = false;
-            }
-            current = next;
-        }
-        throw new WebSearchProviderException(WebSearchProviderException.Kind.FAILED,
-                "You.com search was redirected too many times.", null);
-    }
-
-    private static Optional<URI> redirectUri(URI current, HttpResponse<String> response) {
-        int status = response.statusCode();
-        if (status < 300 || status >= 400) {
-            return Optional.empty();
-        }
-        String location = response.headers().firstValue("Location").orElse("");
-        if (location.isBlank()) {
-            return Optional.empty();
-        }
-        return Optional.of(current.resolve(location));
+        return WebSearchHttp.followRedirects(
+                httpClient,
+                uri,
+                sendKey,
+                body == null,
+                (current, includeKey, useGet) -> {
+                    HttpRequest.Builder builder = HttpRequest.newBuilder(current)
+                            .timeout(Duration.ofSeconds(30))
+                            .header("Accept", "application/json")
+                            .header("User-Agent", USER_AGENT);
+                    if (!useGet && body != null) {
+                        builder.header("Content-Type", "application/json")
+                                .POST(HttpRequest.BodyPublishers.ofString(body));
+                    } else {
+                        builder.GET();
+                    }
+                    if (includeKey) {
+                        builder.header("X-API-Key", apiKey);
+                    }
+                    return builder;
+                },
+                "You.com search was redirected too many times.");
     }
 
     static boolean sameOrigin(@NotNull URI left, @NotNull URI right) {
-        return Objects.equals(lower(left.getScheme()), lower(right.getScheme()))
-                && Objects.equals(lower(left.getHost()), lower(right.getHost()))
-                && effectivePort(left) == effectivePort(right);
-    }
-
-    private static int effectivePort(URI uri) {
-        if (uri.getPort() != -1) {
-            return uri.getPort();
-        }
-        return "http".equalsIgnoreCase(uri.getScheme()) ? 80 : 443;
-    }
-
-    private static @Nullable String lower(@Nullable String value) {
-        return value == null ? null : value.toLowerCase(Locale.ROOT);
+        return WebSearchHttp.sameOrigin(left, right);
     }
 
     static WebSearchResults parse(String json, int limit) {

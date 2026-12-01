@@ -157,6 +157,30 @@ class KeenableWebSearchEngineTest {
     }
 
     @Test
+    void keyedSearchFollows303WithGetAndNoBody() throws Exception {
+        AtomicReference<String> firstMethod = new AtomicReference<>();
+        AtomicReference<String> secondMethod = new AtomicReference<>();
+        AtomicReference<String> secondBody = new AtomicReference<>();
+        start(exchange -> {
+            if (exchange.getRequestURI().getPath().equals("/v1/search")) {
+                firstMethod.set(exchange.getRequestMethod());
+                exchange.getResponseHeaders().add("Location", "/v2/search");
+                write(exchange, 303, "");
+            } else {
+                secondMethod.set(exchange.getRequestMethod());
+                secondBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                write(exchange, 200, "{\"results\":[]}");
+            }
+        });
+
+        engine("secret-key").search(WebSearchRequest.from("query"));
+
+        assertThat(firstMethod.get()).isEqualTo("POST");
+        assertThat(secondMethod.get()).isEqualTo("GET");
+        assertThat(secondBody.get()).isEmpty();
+    }
+
+    @Test
     void sameOrigin_comparesSchemeHostAndEffectivePort() {
         assertThat(KeenableWebSearchEngine.sameOrigin(URI.create("https://api.keenable.ai/a"),
                 URI.create("https://API.keenable.ai:443/b"))).isTrue();

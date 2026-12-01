@@ -133,6 +133,59 @@ class YouComWebSearchEngineTest {
     }
 
     @Test
+    void keyedSearchFollows303WithGetAndNoBody() throws Exception {
+        AtomicReference<String> firstMethod = new AtomicReference<>();
+        AtomicReference<String> secondMethod = new AtomicReference<>();
+        AtomicReference<String> secondBody = new AtomicReference<>();
+        AtomicReference<String> keyOnTarget = new AtomicReference<>("unset");
+        start(exchange -> {
+            if (exchange.getRequestURI().getPath().equals("/v1/search")) {
+                firstMethod.set(exchange.getRequestMethod());
+                exchange.getResponseHeaders().add("Location", "/v2/search");
+                write(exchange, 303, "");
+            } else {
+                secondMethod.set(exchange.getRequestMethod());
+                secondBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+                keyOnTarget.set(exchange.getRequestHeaders().getFirst("X-API-Key"));
+                write(exchange, 200, "{\"results\":[]}");
+            }
+        });
+
+        keyedEngine("secret-key").search(WebSearchRequest.from("query"));
+
+        assertThat(firstMethod.get()).isEqualTo("POST");
+        assertThat(secondMethod.get()).isEqualTo("GET");
+        assertThat(secondBody.get()).isEmpty();
+        assertThat(keyOnTarget.get()).isEqualTo("secret-key");
+    }
+
+    @Test
+    void crossOriginRedirect401_isNotReportedAsABadApiKey() throws Exception {
+        HttpServer other = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+        other.createContext("/v1/search", exchange -> write(exchange, 401, "{\"error\":\"unauthorized\"}"));
+        other.start();
+        try {
+            start(exchange -> {
+                String location = "http://localhost:" + other.getAddress().getPort() + "/v1/search";
+                exchange.getResponseHeaders().add("Location", location);
+                write(exchange, 302, "");
+            });
+
+            assertThatThrownBy(() -> keyedEngine("secret-key").search(WebSearchRequest.from("query")))
+                    .isInstanceOfSatisfying(WebSearchProviderException.class, e -> {
+                        assertThat(e.kind()).isEqualTo(WebSearchProviderException.Kind.FAILED);
+                        assertThat(e.getMessage())
+                                .contains("redirected to another host")
+                                .contains("HTTP 401")
+                                .doesNotContain("rejected the API key")
+                                .doesNotContain("secret-key");
+                    });
+        } finally {
+            other.stop(0);
+        }
+    }
+
+    @Test
     void queryWithQuotesBackslashesAndControlCharacters_isSentAsValidJson() throws Exception {
         AtomicReference<String> body = new AtomicReference<>();
         start(exchange -> {
