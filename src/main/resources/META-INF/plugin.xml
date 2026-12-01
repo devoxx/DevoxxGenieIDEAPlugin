@@ -68,6 +68,18 @@
     ]]></description>
 
     <change-notes><![CDATA[
+                <h2>v1.20.0</h2>
+        <UL>
+                    <LI>feat(trace): <b>opt-in agent trace recording</b> (Settings → DevoxxGenie → Debug): every agent turn is saved with its reasoning, tool calls and results, redacted first, with an optional TruffleHog scan (#1448)</LI>
+                    <LI>feat(trace): <b>agent run view</b>: open a run from <b>View agent run</b> in the chat toolbar or from the conversation history and inspect each step, tool call, timing and result, offline (#1453, #1457)</LI>
+                    <LI>feat(trace): <b>export a run</b> as .jsonl or <b>upload it to a Hugging Face dataset</b>, where it opens in the Hub's agent trace viewer (#1449, #1457)</LI>
+                    <LI>feat(chat): live progress line with elapsed time while an agent run is in flight (#1458)</LI>
+                    <LI>feat(models): Claude Fable 5.2 and Claude Haiku 5.5 (#1444)</LI>
+                    <LI>fix(chat): a stopped prompt is saved to the conversation history with its partial answer (#1460)</LI>
+                    <LI>fix(agent): search_files and list_files no longer freeze the IDE (#1454)</LI>
+                    <LI>fix(rag): incremental indexing without duplicate chunks, plus a Rebuild Index button (#1451)</LI>
+                    <LI>fix(chat): chat tabs keep saving after the tool window is hidden or re-docked (#1450)</LI>
+                </UL>
                 <h2>v1.19.0</h2>
         <UL>
                     <LI>feat(websearch): <b>web search providers from one registry</b>: one Provider dropdown in Settings, used by /search, the agent's web_search tool and the chat's Web toggle (#1431)</LI>
