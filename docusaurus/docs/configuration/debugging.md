@@ -33,6 +33,8 @@ By default, the panel retains **250 entries** and shows up to **500 characters**
 Likely API keys and tokens are masked automatically, but raw prompts, responses, code, tool arguments, and results may still contain secrets or proprietary information. Redaction is not a guarantee. Inspect and sanitize copied logs before sharing them; do not attach a raw conversation blindly to a public issue.
 :::
 
+To look back at a finished agent run step by step, or share it, use [agent traces](../features/agent-traces.md) instead: they are saved per conversation and open in the agent run view or on Hugging Face.
+
 This diagnostic content is distinct from [anonymous usage analytics](privacy-and-analytics.md).
 
 ## Reporting an issue

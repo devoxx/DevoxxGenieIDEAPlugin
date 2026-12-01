@@ -34,6 +34,7 @@ const sidebars = {
       items: [
         'features/overview',
         'features/agent-mode',
+        'features/agent-traces',
         'features/spec-driven-development',
         'features/sdd-agent-loop',
         'features/chat-interface',

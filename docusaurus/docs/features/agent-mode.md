@@ -512,6 +512,10 @@ Open the **Agent Log** tool window to see real-time activity from both the main 
 
 You can also **copy all logs to clipboard** using the toolbar button for sharing or analysis.
 
+### Agent Run View and Traces
+
+Turn on **Record agent traces** in **Settings → DevoxxGenie → Debug** to save every agent turn with its conversation. **View agent run** in the chat toolbar then opens the run as a tree of steps and tool calls, with each step's reasoning and each call's full result. From there you can save the trace as JSONL or upload it to Hugging Face. See [Agent Traces](agent-traces.md).
+
 ### WebView Activity
 
 When agents are running, you'll see real-time activity updates in the chat WebView under the "Agent Activity" section, including:
