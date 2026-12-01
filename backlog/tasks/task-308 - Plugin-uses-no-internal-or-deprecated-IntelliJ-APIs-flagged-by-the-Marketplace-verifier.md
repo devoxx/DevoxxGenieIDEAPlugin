@@ -7,7 +7,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-01T14:41:09Z'
-updated_date: '2026-12-01T14:58:27Z'
+updated_date: '2026-12-01T15:29:15Z'
 labels: []
 dependencies: []
 references:
@@ -30,6 +30,8 @@ modified_files:
   - >-
     src/main/kotlin/com/devoxx/genie/ui/compose/ComposeConversationViewController.kt
   - .claude/skills/release/SKILL.md
+  - CLAUDE.md
+  - AGENTS.md
 priority: medium
 type: chore
 ordinal: 56000

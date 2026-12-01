@@ -15,6 +15,24 @@ This is a JetBrains/IntelliJ plugin. UI operations must run on the EDT (Event Di
 operations must NOT block it. Use `ApplicationManager.getApplication().invokeLater()` or `ReadAction`/`WriteAction`
 as appropriate.
 
+## IntelliJ Platform API Usage
+
+The plugin supports every IDE from `sinceBuild` (2025.3, build 253) to `untilBuild` (263.*, IntelliJ 2026.3), and the
+JetBrains Marketplace verifier reports internal and deprecated API usage against each of them.
+
+- Never use APIs marked `@ApiStatus.Internal` or `@IntellijInternalApi`, and don't add new uses of `@Deprecated` or
+  `@ApiStatus.Experimental` APIs. Check every supported version, not only the one you compile against: an API can be
+  fine on 253 and internal or deprecated on 263 (for example `PluginManagerCore.getPlugin`).
+- A replacement must exist on the minimum supported version. JetBrains' suggested replacement is often newer than
+  `sinceBuild` (for example `FileEditorManager.requestOpenFile`, which only exists from 263).
+- Check an API's status in the IDE jars Gradle has cached: run `javap -v -cp <jar> <class>` on
+  `~/.gradle/caches/*/transforms/*/transformed/idea-<version>-*/lib/*.jar` and read each method's annotations.
+- Open files with `EditorOpener` (`ui/util`), not `FileEditorManager.openFile` or `openTextEditor`. Read the plugin
+  version from `PropertiesService`, not from the plugin manager.
+- After touching platform APIs, and before a release, run `./gradlew verifyPlugin`. Confirm the per-IDE summary shows
+  no internal or deprecated usages. It currently exits non-zero because of 2 known VCS "compatibility problems" on 263
+  (`VcsCheckinHandlerFactory`), so judge it by the summary lines, not the exit code.
+
 ## Workflow Rules
 
 When asked to investigate or fix an issue, start with the specific area mentioned and ask before widening the
