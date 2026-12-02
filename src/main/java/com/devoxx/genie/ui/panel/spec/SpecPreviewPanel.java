@@ -2,7 +2,7 @@ package com.devoxx.genie.ui.panel.spec;
 
 import com.devoxx.genie.model.spec.AcceptanceCriterion;
 import com.devoxx.genie.model.spec.TaskSpec;
-import com.intellij.openapi.fileEditor.FileEditorManager;
+import com.devoxx.genie.ui.util.EditorOpener;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
@@ -243,7 +243,7 @@ public class SpecPreviewPanel extends JPanel {
         }
         VirtualFile file = LocalFileSystem.getInstance().findFileByPath(currentSpec.getFilePath());
         if (file != null) {
-            FileEditorManager.getInstance(project).openFile(file, true);
+            EditorOpener.open(project, file, true);
         }
     }
 }

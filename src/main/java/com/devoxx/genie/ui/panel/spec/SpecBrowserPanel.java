@@ -11,13 +11,13 @@ import com.devoxx.genie.service.spec.SpecTaskRunnerService;
 import com.devoxx.genie.ui.settings.DevoxxGenieStateService;
 import com.devoxx.genie.ui.topic.AppTopics;
 import com.devoxx.genie.ui.util.DevoxxGenieIconsUtil;
+import com.devoxx.genie.ui.util.EditorOpener;
 import com.devoxx.genie.ui.util.NotificationUtil;
 import com.intellij.icons.AllIcons;
 import com.devoxx.genie.ui.window.DevoxxGenieToolWindowFactory;
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.ui.SimpleToolWindowPanel;
@@ -900,7 +900,7 @@ public class SpecBrowserPanel extends SimpleToolWindowPanel implements SpecTaskR
         if (spec.getFilePath() == null) return;
         VirtualFile vf = LocalFileSystem.getInstance().findFileByPath(spec.getFilePath());
         if (vf != null) {
-            FileEditorManager.getInstance(project).openFile(vf, false);
+            EditorOpener.open(project, vf, false);
         }
     }
 

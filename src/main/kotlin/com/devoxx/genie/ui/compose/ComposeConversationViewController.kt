@@ -9,9 +9,8 @@ import com.devoxx.genie.ui.compose.model.TerminalState
 import com.devoxx.genie.ui.compose.model.AgentRunUiState
 import com.devoxx.genie.ui.compose.screen.ConversationScreen
 import com.devoxx.genie.ui.compose.viewmodel.ConversationViewModel
+import com.devoxx.genie.ui.util.EditorOpener
 import com.intellij.openapi.diagnostic.Logger
-import com.intellij.openapi.fileEditor.FileEditorManager
-import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
@@ -77,11 +76,13 @@ class ComposeConversationViewController(
 
     private fun openFileInEditor(path: String) {
         val proj = project ?: return
-        val virtualFile = LocalFileSystem.getInstance().findFileByPath(path) ?: return
-        FileEditorManager.getInstance(proj).openTextEditor(
-            OpenFileDescriptor(proj, virtualFile),
-            true,
-        )
+        // Also passed straight to Compose as onFileClick; Compose click handlers do not run on
+        // the EDT, and both the VFS lookup and opening an editor require it.
+        com.intellij.openapi.application.ApplicationManager.getApplication().invokeLater {
+            if (proj.isDisposed) return@invokeLater
+            val virtualFile = LocalFileSystem.getInstance().findFileByPath(path) ?: return@invokeLater
+            EditorOpener.open(proj, virtualFile, true)
+        }
     }
 
     /**

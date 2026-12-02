@@ -10,6 +10,7 @@ import com.devoxx.genie.service.activity.ActivityLoggingMessage;
 import com.devoxx.genie.service.mcp.MCPLoggingMessage;
 import com.devoxx.genie.service.rag.RAGLoggingMessage;
 import com.devoxx.genie.ui.topic.AppTopics;
+import com.devoxx.genie.ui.util.EditorOpener;
 import com.devoxx.genie.ui.util.NotificationUtil;
 import com.devoxx.genie.util.MessageBusUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,7 +19,6 @@ import com.intellij.openapi.Disposable;
 import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.actionSystem.ex.ComboBoxAction;
 import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.InputValidator;
 import com.intellij.openapi.ui.Messages;
@@ -733,14 +733,14 @@ public class AgentMcpLogPanel extends SimpleToolWindowPanel implements ActivityL
                 String fileName = "AgentLog_" + logEntry.timestamp().replace(":", "").replace(".", "_") + ".txt";
                 ApplicationManager.getApplication().invokeLater(() -> {
                     LightVirtualFile virtualFile = new LightVirtualFile(fileName, content);
-                    FileEditorManager.getInstance(project).openFile(virtualFile, true);
+                    EditorOpener.open(project, virtualFile, true);
                 });
             } else if (logEntry.source() == LogSource.RAW) {
                 String fileName = "RawLog_" + logEntry.timestamp().replace(":", "").replace(".", "_") + ".json";
                 String finalContent = formatJsonContent(logEntry.fullContent());
                 ApplicationManager.getApplication().invokeLater(() -> {
                     LightVirtualFile virtualFile = new LightVirtualFile(fileName, finalContent);
-                    FileEditorManager.getInstance(project).openFile(virtualFile, true);
+                    EditorOpener.open(project, virtualFile, true);
                 });
             } else {
                 String content = logEntry.fullContent();
@@ -751,7 +751,7 @@ public class AgentMcpLogPanel extends SimpleToolWindowPanel implements ActivityL
                 String finalContent = formatJsonContent(content);
                 ApplicationManager.getApplication().invokeLater(() -> {
                     LightVirtualFile virtualFile = new LightVirtualFile(fileName, finalContent);
-                    FileEditorManager.getInstance(project).openFile(virtualFile, true);
+                    EditorOpener.open(project, virtualFile, true);
                 });
             }
         } catch (Exception e) {

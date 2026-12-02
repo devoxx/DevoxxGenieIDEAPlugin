@@ -41,7 +41,7 @@ public final class StsConverter {
     static final String SOURCE = "intellij-plugin";
 
     private static final ObjectMapper JSON = new ObjectMapper()
-            .setSerializationInclusion(JsonInclude.Include.NON_NULL);
+            .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
 
     /**
      * @param maxToolResultChars tool results longer than this are cut with a marker (0 = no limit)
