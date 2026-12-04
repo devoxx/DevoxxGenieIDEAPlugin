@@ -30,6 +30,7 @@ public enum ModelProvider {
     OrcaRouter("OrcaRouter", Type.ROUTER),
     UberLLM("UberLLM", Type.ROUTER),
     Requesty("Requesty", Type.ROUTER),
+    WorldRouter("WorldRouter", Type.ROUTER),
     DemonRoute("DemonRoute", Type.ROUTER),
     DeepSeek("DeepSeek", Type.CLOUD),
     Grok("Grok", Type.CLOUD),

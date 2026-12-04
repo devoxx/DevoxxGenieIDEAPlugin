@@ -66,6 +66,17 @@ public final class RouterRegistry {
                     "api", "chat"),
             4000);
 
+    private static final RouterDefinition WORLD_ROUTER = new RouterDefinition(
+            ModelProvider.WorldRouter,
+            "WorldRouter",
+            "https://inference-api.worldrouter.ai/v1",
+            List.of("/models"),
+            "worldRouterKey",
+            "https://worldrouter.ai/dashboard/api-keys",
+            null,
+            null,
+            null);
+
     private static final RouterDefinition DEMON_ROUTE = new RouterDefinition(
             ModelProvider.DemonRoute,
             "DemonRoute",
@@ -77,7 +88,8 @@ public final class RouterRegistry {
             null,
             null);
 
-    private static final List<RouterDefinition> DEFINITIONS = List.of(OPEN_ROUTER, ORCA_ROUTER, UBER_LLM, REQUESTY, DEMON_ROUTE);
+    private static final List<RouterDefinition> DEFINITIONS =
+            List.of(OPEN_ROUTER, ORCA_ROUTER, UBER_LLM, REQUESTY, WORLD_ROUTER, DEMON_ROUTE);
 
     private RouterRegistry() {
     }
