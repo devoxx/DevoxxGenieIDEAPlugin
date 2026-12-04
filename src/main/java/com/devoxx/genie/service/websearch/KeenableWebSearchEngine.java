@@ -17,13 +17,9 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
-import java.util.Optional;
 
 /**
  * In-repo {@link WebSearchEngine} for Keenable (https://keenable.ai). Works without an API key against
@@ -39,7 +35,6 @@ public class KeenableWebSearchEngine implements WebSearchEngine {
     static final String TITLE_HEADER = "DevoxxGenie";
     static final String USER_AGENT = WebSearchHttp.USER_AGENT;
     private static final int MAX_RESULTS = 50;
-    private static final int MAX_REDIRECTS = 5;
     private static final String SETTINGS = WebSearchReadiness.SETTINGS_PATH;
 
     private final HttpClient httpClient;
@@ -76,9 +71,9 @@ public class KeenableWebSearchEngine implements WebSearchEngine {
         body.addProperty("query", webSearchRequest.searchTerms());
         body.addProperty("max_results", limit);
 
-        HttpResponse<String> response;
+        WebSearchHttp.FollowResult followed;
         try {
-            response = send(start, body.toString(), keyed);
+            followed = send(start, body.toString(), keyed);
         } catch (IOException e) {
             throw new WebSearchProviderException(WebSearchProviderException.Kind.FAILED,
                     "Could not reach Keenable (" + e.getClass().getSimpleName()
@@ -88,8 +83,8 @@ public class KeenableWebSearchEngine implements WebSearchEngine {
             throw new WebSearchProviderException(WebSearchProviderException.Kind.FAILED,
                     "Keenable search was interrupted.", e);
         }
-        checkStatus(response.statusCode(), keyed);
-        return parse(response.body(), limit);
+        checkStatus(followed.response().statusCode(), keyed);
+        return parse(followed.response().body(), limit);
     }
 
     private static void checkStatus(int status, boolean keyed) {
@@ -113,63 +108,35 @@ public class KeenableWebSearchEngine implements WebSearchEngine {
                 "Keenable search failed (HTTP " + status + "). Try again later.", null);
     }
 
-    private HttpResponse<String> send(URI uri, String body, boolean sendKey)
+    private WebSearchHttp.FollowResult send(URI uri, String body, boolean sendKey)
             throws IOException, InterruptedException {
-        URI current = uri;
-        boolean includeKey = sendKey;
-        for (int i = 0; i <= MAX_REDIRECTS; i++) {
-            HttpRequest.Builder builder = HttpRequest.newBuilder(current)
-                    .timeout(Duration.ofSeconds(30))
-                    .header("Content-Type", "application/json")
-                    .header("User-Agent", USER_AGENT)
-                    .header("X-Keenable-Title", TITLE_HEADER)
-                    .POST(HttpRequest.BodyPublishers.ofString(body));
-            if (includeKey) {
-                builder.header("X-API-Key", apiKey);
-            }
-            HttpResponse<String> response = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString());
-            Optional<URI> redirected = redirectUri(current, response);
-            if (redirected.isEmpty()) {
-                return response;
-            }
-            URI next = redirected.get();
-            if (includeKey && !sameOrigin(current, next)) {
-                includeKey = false;
-            }
-            current = next;
-        }
-        throw new WebSearchProviderException(WebSearchProviderException.Kind.FAILED,
-                "Keenable search was redirected too many times.", null);
-    }
-
-    private static Optional<URI> redirectUri(URI current, HttpResponse<String> response) {
-        int status = response.statusCode();
-        if (status < 300 || status >= 400) {
-            return Optional.empty();
-        }
-        String location = response.headers().firstValue("Location").orElse("");
-        if (location.isBlank()) {
-            return Optional.empty();
-        }
-        return Optional.of(current.resolve(location));
+        return WebSearchHttp.followRedirects(
+                httpClient,
+                uri,
+                sendKey,
+                false,
+                (current, includeKey, useGet) -> {
+                    HttpRequest.Builder builder = HttpRequest.newBuilder(current)
+                            .timeout(Duration.ofSeconds(30))
+                            .header("User-Agent", USER_AGENT)
+                            .header("X-Keenable-Title", TITLE_HEADER);
+                    if (!useGet) {
+                        builder.header("Content-Type", "application/json")
+                                .POST(HttpRequest.BodyPublishers.ofString(body));
+                    } else {
+                        builder.GET();
+                    }
+                    if (includeKey) {
+                        builder.header("X-API-Key", apiKey);
+                    }
+                    return builder;
+                },
+                "Keenable search was redirected too many times.");
     }
 
     /** Same scheme, host and (effective) port: the only case where the API key may follow a redirect. */
     static boolean sameOrigin(@NotNull URI left, @NotNull URI right) {
-        return Objects.equals(lower(left.getScheme()), lower(right.getScheme()))
-                && Objects.equals(lower(left.getHost()), lower(right.getHost()))
-                && effectivePort(left) == effectivePort(right);
-    }
-
-    private static int effectivePort(URI uri) {
-        if (uri.getPort() != -1) {
-            return uri.getPort();
-        }
-        return "http".equalsIgnoreCase(uri.getScheme()) ? 80 : 443;
-    }
-
-    private static @Nullable String lower(@Nullable String value) {
-        return value == null ? null : value.toLowerCase(Locale.ROOT);
+        return WebSearchHttp.sameOrigin(left, right);
     }
 
     static WebSearchResults parse(String json, int limit) {

@@ -119,8 +119,9 @@ class WebSearchProvidersConfigurableTest {
         assertThat(combo.getItemAt(0).label()).isEqualTo("None");
         assertThat(combo.getItemAt(1).label()).isEqualTo("Tavily");
         assertThat(combo.getItemAt(2).label()).isEqualTo("Keenable");
-        assertThat(combo.getItemAt(3).label()).isEqualTo("Parallel");
-        assertThat(combo.getItemAt(4).label()).isEqualTo("Google Custom Search (deprecated)");
+        assertThat(combo.getItemAt(3).label()).isEqualTo("You.com");
+        assertThat(combo.getItemAt(4).label()).isEqualTo("Parallel");
+        assertThat(combo.getItemAt(5).label()).isEqualTo("Google Custom Search (deprecated)");
     }
 
     @Nested
@@ -144,6 +145,15 @@ class WebSearchProvidersConfigurableTest {
             assertThat(component.isShowingRowsOf(WebSearchProvider.KEENABLE)).isTrue();
             assertThat(component.isShowingRowsOf(WebSearchProvider.TAVILY)).isFalse();
             assertThat(component.isShowingRowsOf(WebSearchProvider.GOOGLE)).isFalse();
+        }
+
+        @Test
+        void youSelected_showsOnlyItsOptionalKeyRow() {
+            component.setSelectedProvider(WebSearchProvider.YOU);
+
+            assertThat(component.isShowingRowsOf(WebSearchProvider.YOU)).isTrue();
+            assertThat(component.isShowingRowsOf(WebSearchProvider.KEENABLE)).isFalse();
+            assertThat(component.isShowingRowsOf(WebSearchProvider.TAVILY)).isFalse();
         }
 
         @Test
@@ -366,7 +376,7 @@ class WebSearchProvidersConfigurableTest {
         void detectsCredentialChange_forEveryRegisteredField() {
             for (CredentialKey key : new CredentialKey[]{CredentialKey.TAVILY_SEARCH_KEY,
                     CredentialKey.GOOGLE_SEARCH_KEY, CredentialKey.GOOGLE_CSI_KEY, CredentialKey.KEENABLE_SEARCH_KEY,
-                    CredentialKey.PARALLEL_SEARCH_KEY}) {
+                    CredentialKey.YOU_SEARCH_KEY, CredentialKey.PARALLEL_SEARCH_KEY}) {
                 configurable.reset();
                 component.getCredentialField(key).setText("changed-" + key);
                 assertThat(configurable.isModified()).as("%s change detected", key).isTrue();

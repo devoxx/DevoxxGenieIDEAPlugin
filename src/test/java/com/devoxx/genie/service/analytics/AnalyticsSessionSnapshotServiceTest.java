@@ -135,7 +135,7 @@ class AnalyticsSessionSnapshotServiceTest {
         withState(snapshot::snapshotIfNeeded);
 
         assertThat(analytics.enabledEvents).doesNotContain(FeatureId.WEB_SEARCH_TAVILY, FeatureId.WEB_SEARCH_GOOGLE,
-                FeatureId.WEB_SEARCH_KEENABLE, FeatureId.WEB_SEARCH_PARALLEL);
+                FeatureId.WEB_SEARCH_KEENABLE, FeatureId.WEB_SEARCH_YOU, FeatureId.WEB_SEARCH_PARALLEL);
     }
 
     @Test
