@@ -189,14 +189,14 @@ class LLMProvidersRouterSettingsTest {
     }
 
     @Test
-    void routersTab_listsDemonRouteLast_withRequestyAboveIt() {
+    void routersTab_listsRouterRowsInOrder() {
         configurable();
         List<String> apiKeyRows = tabText("Routers").stream()
                 .filter(text -> text.endsWith(" API Key"))
                 .toList();
         assertThat(apiKeyRows).containsExactly(
                 "OpenRouter API Key", "Cloudflare API Key", "OrcaRouter API Key", "UberLLM API Key",
-                "Requesty API Key", "DemonRoute API Key");
+                "Requesty API Key", "WorldRouter API Key", "DemonRoute API Key");
     }
 
     @Test

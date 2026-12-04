@@ -2,8 +2,8 @@
 sidebar_position: 4
 sidebar_label: Routers
 title: LLM Routers
-description: Use LLM routers such as OpenRouter, OrcaRouter, UberLLM, Requesty, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
-keywords: [devoxxgenie, llm router, openrouter, orcarouter, uberllm, requesty, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
+description: Use LLM routers such as OpenRouter, OrcaRouter, UberLLM, Requesty, WorldRouter, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
+keywords: [devoxxgenie, llm router, openrouter, orcarouter, uberllm, requesty, worldrouter, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
 image: /img/devoxxgenie-social-card.jpg
 ---
 
@@ -21,8 +21,9 @@ Supported routers:
 2. [OrcaRouter](#orcarouter)
 3. [UberLLM](#uberllm)
 4. [Requesty](#requesty)
-5. [DemonRoute](#demonroute)
-6. [Cloudflare AI Gateway](#cloudflare-ai-gateway)
+5. [WorldRouter](#worldrouter)
+6. [DemonRoute](#demonroute)
+7. [Cloudflare AI Gateway](#cloudflare-ai-gateway)
 
 ## How the Routers tab works
 
@@ -139,6 +140,16 @@ Requesty support was contributed by Thibault Jaigu (#1303). It hasn't been teste
 :::
 
 *Check the [Requesty model list](https://requesty.ai/models) for current rates.*
+
+## WorldRouter
+
+[WorldRouter](https://worldrouter.ai/) is a pay-as-you-go gateway for models from several providers. DevoxxGenie uses the OpenAI-compatible base URL `https://inference-api.worldrouter.ai/v1` and fetches model IDs from the authenticated `/models` endpoint.
+
+1. Create an API key and add credits by following the [WorldRouter quickstart](https://worldrouter.ai/docs/quickstart).
+2. In DevoxxGenie settings, open **Routers**, enable **WorldRouter**, paste your API key, and apply the settings.
+3. Select **WorldRouter** and a chat model in the DevoxxGenie tool window. Use a chat model from the [model catalog](https://worldrouter.ai/models), such as `claude-sonnet-5-5`.
+
+See the catalog for current prices and context limits. DevoxxGenie uses its default context limit and does not import price estimates for this router.
 
 ## DemonRoute
 
