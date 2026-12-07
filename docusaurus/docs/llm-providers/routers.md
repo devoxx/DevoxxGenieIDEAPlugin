@@ -2,8 +2,8 @@
 sidebar_position: 4
 sidebar_label: Routers
 title: LLM Routers
-description: Use LLM routers such as OpenRouter, OrcaRouter, UberLLM, Requesty, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
-keywords: [devoxxgenie, llm router, openrouter, orcarouter, uberllm, requesty, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
+description: Use LLM routers such as OpenRouter, OrcaRouter, UberLLM, Requesty, Straitly, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
+keywords: [devoxxgenie, llm router, openrouter, orcarouter, uberllm, requesty, straitly, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
 image: /img/devoxxgenie-social-card.jpg
 ---
 
@@ -21,8 +21,9 @@ Supported routers:
 2. [OrcaRouter](#orcarouter)
 3. [UberLLM](#uberllm)
 4. [Requesty](#requesty)
-5. [DemonRoute](#demonroute)
-6. [Cloudflare AI Gateway](#cloudflare-ai-gateway)
+5. [Straitly](#straitly)
+6. [DemonRoute](#demonroute)
+7. [Cloudflare AI Gateway](#cloudflare-ai-gateway)
 
 ## How the Routers tab works
 
@@ -139,6 +140,26 @@ Requesty support was contributed by Thibault Jaigu (#1303). It hasn't been teste
 :::
 
 *Check the [Requesty model list](https://requesty.ai/models) for current rates.*
+
+## Straitly
+
+[Straitly](https://straitly.ai) is an AI gateway: one OpenAI-compatible API key for 100+ models, including Claude, GPT, Gemini, Grok and DeepSeek.
+
+DevoxxGenie talks to `https://api.straitly.ai/v1` and builds the model list from its `/models` endpoint, keeping models that return text. Context window and prices come from that catalog.
+
+### Setup
+
+1. Create an account at [straitly.ai/signup](https://straitly.ai/signup) and an API key on the [API keys page](https://straitly.ai/console/keys). Billing is per token from prepaid credits, with no subscription
+2. In DevoxxGenie settings, open the **Routers** tab, enable "Straitly" and paste your API key
+3. Select a model from the list
+
+### Configuration
+
+- **API Key**: Your Straitly API key
+- **Model**: Model ids as listed by the catalog, such as `claude-sonnet-5-5` or `deepseek/deepseek-v4-1-flash-1017`
+- **Parameters**: Temperature, Top P, and the max output tokens from your chat model settings
+
+*Check the [Straitly model list](https://straitly.ai/models) for current rates.*
 
 ## DemonRoute
 

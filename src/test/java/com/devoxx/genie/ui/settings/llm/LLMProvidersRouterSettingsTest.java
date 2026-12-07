@@ -196,7 +196,7 @@ class LLMProvidersRouterSettingsTest {
                 .toList();
         assertThat(apiKeyRows).containsExactly(
                 "OpenRouter API Key", "Cloudflare API Key", "OrcaRouter API Key", "UberLLM API Key",
-                "Requesty API Key", "DemonRoute API Key");
+                "Requesty API Key", "Straitly API Key", "DemonRoute API Key");
     }
 
     @Test

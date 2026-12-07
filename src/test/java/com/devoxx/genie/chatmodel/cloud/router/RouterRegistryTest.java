@@ -31,7 +31,7 @@ class RouterRegistryTest {
     void registry_hasExpectedRouters() {
         assertThat(RouterRegistry.definitions()).extracting(RouterDefinition::provider)
                 .containsExactly(ModelProvider.OpenRouter, ModelProvider.OrcaRouter, ModelProvider.UberLLM,
-                        ModelProvider.Requesty, ModelProvider.DemonRoute);
+                        ModelProvider.Requesty, ModelProvider.Straitly, ModelProvider.DemonRoute);
     }
 
     @Test
@@ -127,6 +127,29 @@ class RouterRegistryTest {
         assertThat(deepseek.getInputMaxTokens()).isEqualTo(160_000);
         assertThat(def.baseUrl()).isEqualTo("https://api.uberllm.dev/v1");
         assertThat(def.keyUrl()).isEqualTo("https://uberllm.dev/dashboard/keys");
+        assertThat(def.maxTokens()).isNull();
+    }
+
+    @Test
+    void straitly_sampleCatalogReadsNamesWindowsAndPrices() throws IOException {
+        RouterDefinition def = RouterRegistry.find(ModelProvider.Straitly).orElseThrow();
+        String json;
+        try (var in = RouterRegistryTest.class.getResourceAsStream("/router/straitly-models.json")) {
+            json = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+
+        List<LanguageModel> models = RouterCatalogParser.parse(def, json);
+
+        assertThat(models).extracting(LanguageModel::getModelName)
+                .containsExactly("claude-fable-5.2", "deepseek/deepseek-v4-1-flash-1017");
+        LanguageModel deepseek = models.get(1);
+        assertThat(deepseek.getProvider()).isEqualTo(ModelProvider.Straitly);
+        assertThat(deepseek.getDisplayName()).isEqualTo("DeepSeek V4.1 Flash 1017");
+        assertThat(deepseek.getInputMaxTokens()).isEqualTo(1_048_576);
+        assertThat(deepseek.getInputCost()).isPositive();
+        assertThat(deepseek.getOutputCost()).isGreaterThan(deepseek.getInputCost());
+        assertThat(def.baseUrl()).isEqualTo("https://api.straitly.ai/v1");
+        assertThat(def.keyUrl()).isEqualTo("https://straitly.ai/console/keys");
         assertThat(def.maxTokens()).isNull();
     }
 
