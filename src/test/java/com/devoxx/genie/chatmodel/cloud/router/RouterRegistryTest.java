@@ -31,7 +31,7 @@ class RouterRegistryTest {
     void registry_hasExpectedRouters() {
         assertThat(RouterRegistry.definitions()).extracting(RouterDefinition::provider)
                 .containsExactly(ModelProvider.OpenRouter, ModelProvider.OrcaRouter, ModelProvider.UberLLM,
-                        ModelProvider.Requesty, ModelProvider.Straitly, ModelProvider.DemonRoute);
+                        ModelProvider.Requesty, ModelProvider.WorldRouter, ModelProvider.Straitly, ModelProvider.DemonRoute);
     }
 
     @Test
@@ -128,6 +128,26 @@ class RouterRegistryTest {
         assertThat(def.baseUrl()).isEqualTo("https://api.uberllm.dev/v1");
         assertThat(def.keyUrl()).isEqualTo("https://uberllm.dev/dashboard/keys");
         assertThat(def.maxTokens()).isNull();
+    }
+
+    @Test
+    void worldRouter_usesOpenAiModelIdsAndAuthenticatedCatalog() {
+        RouterDefinition def = RouterRegistry.find(ModelProvider.WorldRouter).orElseThrow();
+        String catalog = """
+                {"object": "list", "data": [
+                    {"id": "claude-sonnet-5-5", "object": "model"},
+                    {"id": "gpt-5.4-mini", "object": "model"}
+                ]}
+                """;
+
+        List<LanguageModel> models = RouterCatalogParser.parse(def, catalog);
+
+        assertThat(def.baseUrl()).isEqualTo("https://inference-api.worldrouter.ai/v1");
+        assertThat(def.modelEndpoints()).containsExactly("/models");
+        assertThat(models).extracting(LanguageModel::getModelName)
+                .containsExactly("claude-sonnet-5-5", "gpt-5.4-mini");
+        assertThat(models).allSatisfy(model ->
+                assertThat(model.getProvider()).isEqualTo(ModelProvider.WorldRouter));
     }
 
     @Test
