@@ -14,6 +14,7 @@ import com.intellij.openapi.vfs.LocalFileSystem;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.PsiManager;
 import com.intellij.testFramework.EdtTestUtil;
+import com.intellij.testFramework.IndexingTestUtil;
 import com.intellij.testFramework.fixtures.IdeaProjectTestFixture;
 import com.intellij.testFramework.fixtures.IdeaTestFixtureFactory;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
@@ -118,6 +119,8 @@ class FileToolsMultiModuleProjectTest {
 
     @Test
     void searchFilesFindsMatchesInEveryModule() {
+        IndexingTestUtil.waitUntilIndexesAreReady(this.project);
+
         assertThat(new SearchFilesToolExecutor(this.project).execute(request("search_files", "{\"pattern\":\"class Clazz\"}"), null))
                 .contains("Clazz1.java")
                 .contains("Clazz2.java");

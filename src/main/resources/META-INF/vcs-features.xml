@@ -4,5 +4,8 @@
     <extensions defaultExtensionNs="com.intellij">
         <!-- Event Automation: run configured automations on commit -->
         <checkinHandlerFactory implementation="com.devoxx.genie.service.automation.listeners.VcsCheckinHandlerFactory"/>
+        <!-- search_files: skip files the VCS ignores (issue #1397) -->
+        <projectService serviceInterface="com.devoxx.genie.service.agent.tool.VcsIgnoredFiles"
+                        serviceImplementation="com.devoxx.genie.service.agent.tool.ChangeListVcsIgnoredFiles"/>
     </extensions>
 </idea-plugin>
