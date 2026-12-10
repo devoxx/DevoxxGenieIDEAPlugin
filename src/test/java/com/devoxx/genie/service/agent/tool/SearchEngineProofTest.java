@@ -91,6 +91,8 @@ class SearchEngineProofTest extends BasePlatformTestCase {
             excludedUrls.forEach(entry::addExcludeFolder);
         }));
         IndexingTestUtil.waitUntilIndexesAreReady(getProject());
+        VfsUtil.markDirtyAndRefresh(false, true, true, this.root);
+        IndexingTestUtil.waitUntilIndexesAreReady(getProject());
         this.indexingMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
         this.ignoredByGit = pathsIgnoredByGit();
     }
