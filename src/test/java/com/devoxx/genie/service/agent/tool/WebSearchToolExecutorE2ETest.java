@@ -35,6 +35,7 @@ class WebSearchToolExecutorE2ETest {
         state.setMaxSearchResults(3);
         stateStatic = mockStatic(DevoxxGenieStateService.class);
         stateStatic.when(DevoxxGenieStateService::getInstance).thenReturn(state);
+        state.setTavilySearchKey("");
         tavily = new TavilyStubServer();
     }
 
