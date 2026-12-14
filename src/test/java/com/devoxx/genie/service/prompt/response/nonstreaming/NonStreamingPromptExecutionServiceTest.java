@@ -262,7 +262,7 @@ class NonStreamingPromptExecutionServiceTest {
                 .isEqualTo(60L);
     }
 
-    /** Agent/MCP: agent cap is used regardless of the (short) per-request timeout. */
+    /** Agent/MCP: agent cap is used when it is at least as long as the per-request timeout. */
     @Test
     void resolveTimeoutSeconds_agentOrMcp_returnsAgentCap() {
         assertThat(NonStreamingPromptExecutionService.resolveTimeoutSeconds(45, true, 240))
@@ -279,14 +279,40 @@ class NonStreamingPromptExecutionServiceTest {
     }
 
     /**
+     * Issue #1486: a configured per-request timeout longer than the agent cap must raise the
+     * overall cap, otherwise the UI fails at 300s while the HTTP request (allowed the full
+     * per-request timeout) is still running.
+     */
+    @Test
+    void resolveTimeoutSeconds_agentOrMcp_requestedTimeoutAboveCap_returnsRequested() {
+        assertThat(NonStreamingPromptExecutionService.resolveTimeoutSeconds(600, true, 300))
+                .isEqualTo(600L);
+        assertThat(NonStreamingPromptExecutionService.resolveTimeoutSeconds(600, true, null))
+                .isEqualTo(600L);
+    }
+
+    /**
+     * Issue #1486 at default settings: the default per-request timeout (500s) is longer than
+     * the default agent cap (300s), so the effective agent budget must floor at 500s.
+     */
+    @Test
+    void resolveTimeoutSeconds_agentOrMcp_defaultPerRequestTimeoutFloorsAgentCap() {
+        assertThat(NonStreamingPromptExecutionService.resolveTimeoutSeconds(500, true, 300))
+                .isEqualTo(500L);
+        assertThat(NonStreamingPromptExecutionService.resolveTimeoutSeconds(500, true, null))
+                .isEqualTo(500L);
+    }
+
+    /**
      * Demonstrates the fix at the JDK-API level: applying the resolved timeout via {@code orTimeout}
      * makes a hanging future terminate. The bug was that MCP/agent flows skipped {@code orTimeout}
      * entirely; the production fix unconditionally calls {@code orTimeout(resolveTimeoutSeconds(...), SECONDS)}.
+     * The cap must be at least as long as the requested timeout, so both are set to 1s here.
      */
     @Test
     void orTimeout_appliedToMcpAgentFlow_terminatesHangingFuture() throws Exception {
         long capSeconds = NonStreamingPromptExecutionService.resolveTimeoutSeconds(
-                /* requested */ 60, /* isAgentOrMcp */ true, /* cap */ 1);
+                /* requested */ 1, /* isAgentOrMcp */ true, /* cap */ 1);
         assertThat(capSeconds).isEqualTo(1L);
 
         // Dedicated executor so we can shutdownNow() and interrupt the sleeping worker;
