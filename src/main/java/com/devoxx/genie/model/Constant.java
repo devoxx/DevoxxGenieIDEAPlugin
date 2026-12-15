@@ -112,7 +112,9 @@ public class Constant {
      * Wall-clock cap (seconds) for a single MCP/agent prompt conversation.
      * Simple (non-agent, non-MCP) prompts use the per-request timeout instead. The agent cap is
      * a *safety net* against silent hangs (e.g., an MCP tool that never returns); each individual
-     * HTTP call still has its own per-request timeout via the Langchain4j SDK.
+     * HTTP call still has its own per-request timeout via the Langchain4j SDK. The effective cap
+     * is never shorter than the configured per-request timeout, so one round trip can always
+     * finish within the overall budget (issue #1486).
      */
     public static final int AGENT_MAX_EXECUTION_SECONDS = 300;
     public static final int SUB_AGENT_MAX_TOOL_CALLS = 200;
