@@ -288,11 +288,11 @@ dependencies {
     // 2024-11-05 HTTP+SSE transport with no replacement. MCP servers are reached over stdio or
     // Streamable HTTP only; the HTTP_SSE transport type is kept as an alias for HTTP so that
     // persisted configurations still load. SSE-only servers (issue #1151) are not supported.
-    val lg4j_version = "1.24.1"
-    val lg4j_beta_version = "1.24.1-beta34"
-    val awsSdkVersion = "2.59.16"
+    val lg4j_version = "1.25.0"
+    val lg4j_beta_version = "1.25.0-beta35"
+    val awsSdkVersion = "2.60.4"
     val retrofitVersion = "3.0.0"
-    val sqliteVersion = "3.54.1.0"
+    val sqliteVersion = "3.55.0.0"
     val dockerJavaVersion = "3.7.1"
     val jtokkitVersion = "1.1.0"
     val commonmarkVersion = "0.33.0"
@@ -306,12 +306,12 @@ dependencies {
     // coroutines fork bundled in IJ 2025.3.3, crashing the code-highlighter's awaitDispose
     // with NoSuchMethodError when a streamed code block is disposed (e.g. after an MCP call).
     val markdownRendererVersion = "0.38.1"
-    val nettyVersion = "4.2.21.Final"
+    val nettyVersion = "4.2.22.Final"
     val composeCompileVersion = "1.7.3"
     val skikoVersion = "0.8.18"
     val logbackVersion = "1.6.8"
     val gitignoreReaderVersion = "2.0.0"
-    val quickJs4jVersion = "0.1.1"
+    val quickJs4jVersion = "0.2.0"
     val junitJupiterVersion = "6.1.3"
     val junitPlatformVersion = "6.1.3"
     val lombokVersion = "1.18.48"
