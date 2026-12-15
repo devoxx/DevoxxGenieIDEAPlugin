@@ -1,23 +1,38 @@
 package com.devoxx.genie.service.agent.tool;
 
 import com.devoxx.genie.util.ReadAccess;
-import com.intellij.openapi.application.ApplicationManager;
-import com.intellij.openapi.roots.ProjectFileIndex;
+import com.intellij.find.FindModel;
+import com.intellij.find.impl.FindInProjectUtil;
+import com.intellij.openapi.editor.Document;
+import com.intellij.openapi.fileEditor.FileDocumentManager;
+import com.intellij.openapi.progress.EmptyProgressIndicator;
+import com.intellij.openapi.progress.ProcessCanceledException;
+import com.intellij.openapi.progress.ProgressIndicator;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.roots.ProjectFileIndex;
+import com.intellij.openapi.util.TextRange;
 import com.intellij.openapi.vfs.VfsUtil;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.usageView.UsageInfo;
+import com.intellij.usages.FindUsagesProcessPresentation;
+import com.intellij.usages.UsageViewPresentation;
+import com.intellij.util.concurrency.AppExecutorUtil;
 import dev.langchain4j.agent.tool.ToolExecutionRequest;
 import dev.langchain4j.service.tool.ToolExecutor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystems;
 import java.nio.file.PathMatcher;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
-import java.util.regex.Matcher;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 @Slf4j
@@ -25,11 +40,7 @@ public class SearchFilesToolExecutor implements ToolExecutor {
 
     static final int MAX_RESULTS = 50;
     static final int MAX_LINE_LENGTH = 200;
-    static final Set<String> SKIP_DIRS = Set.of(
-            ".git", "node_modules", "build", "out", "target", ".idea", "bin", ".gradle",
-            // IntelliJ Platform Gradle plugin: downloaded IDEs and plugin sandboxes (TASK-285)
-            ".intellijPlatform"
-    );
+    static final long SEARCH_TIMEOUT_SECONDS = 30;
 
     private final Project project;
 
@@ -48,8 +59,7 @@ public class SearchFilesToolExecutor implements ToolExecutor {
                 return "Error: 'pattern' parameter is required.";
             }
 
-            Pattern regex = compilePattern(patternStr);
-            if (regex == null) {
+            if (compilePattern(patternStr) == null) {
                 return "Error: Invalid regex pattern: " + patternStr;
             }
 
@@ -57,40 +67,14 @@ public class SearchFilesToolExecutor implements ToolExecutor {
                     ? FileSystems.getDefault().getPathMatcher("glob:" + filePattern)
                     : null;
 
-            // No read action around the whole search (TASK-285): it blocked every write action, and
-            // the EDT waiting for one, for as long as the search ran. Only VFS lookups take a short one.
-            VirtualFile projectBase = readAction(this::getProjectBaseDir);
-            return searchFiles(patternStr, path, regex, fileMatcher, projectBase);
+            VirtualFile projectBase = ReadAccess.compute(this::getProjectBaseDir);
+            return searchFiles(patternStr, path, fileMatcher, projectBase);
+        } catch (ProcessCanceledException e) {
+            throw e;
         } catch (Exception e) {
             log.error("Error searching files", e);
             return "Error: Failed to search files - " + e.getMessage();
         }
-    }
-
-    /**
-     * Runs {@code computation} in a short read action. Kept per VFS lookup so write actions can run
-     * between them. A seam so tests can observe what runs under the read lock; without an IntelliJ
-     * application (plain unit tests) it just runs the computation.
-     */
-    <T> T readAction(@NotNull com.intellij.openapi.util.Computable<T> computation) {
-        return ApplicationManager.getApplication() == null ? computation.compute() : ReadAccess.compute(computation);
-    }
-
-    /** Whether the IDE excludes or ignores {@code dir} in this project (e.g. excluded build output). */
-    boolean isExcludedFromSearch(@NotNull VirtualFile dir) {
-        return readAction(() -> {
-            try {
-                if (project.isDisposed()) {
-                    return false;
-                }
-                ProjectFileIndex index = ProjectFileIndex.getInstance(project);
-                return index != null && index.isExcluded(dir);
-            } catch (RuntimeException e) {
-                // Best effort: if the index can't answer, search the folder as before.
-                log.debug("Could not check whether {} is excluded: {}", dir.getPath(), e.toString());
-                return false;
-            }
-        });
     }
 
     VirtualFile getProjectBaseDir() {
@@ -106,13 +90,12 @@ public class SearchFilesToolExecutor implements ToolExecutor {
     }
 
     @NotNull String searchFiles(String patternStr, String path,
-                                Pattern regex, PathMatcher fileMatcher,
-                                VirtualFile projectBase) {
+                                PathMatcher fileMatcher, VirtualFile projectBase) {
         if (projectBase == null) {
             return "Error: Project base directory not found.";
         }
 
-        VirtualFile searchDir = readAction(() -> resolveSearchDir(path, projectBase));
+        VirtualFile searchDir = resolveSearchDir(path, projectBase);
         if (searchDir == null) {
             return "Error: Directory not found: " + (path != null ? path : ".");
         }
@@ -120,15 +103,25 @@ public class SearchFilesToolExecutor implements ToolExecutor {
             return "Error: Access denied - path is outside the project root.";
         }
 
-        StringBuilder result = new StringBuilder();
-        int[] count = {0};
-        searchInDirectory(searchDir, projectBase, regex, fileMatcher, result, count);
+        SearchOutcome outcome = findMatches(findModelFor(patternStr, searchDir, projectBase), fileMatcher, searchDir, projectBase);
 
-        if (count[0] == 0) {
-            return "No matches found for pattern: " + patternStr;
+        if (outcome.matches().isEmpty()) {
+            return outcome.timedOut()
+                    ? "Error: Search timed out after " + SEARCH_TIMEOUT_SECONDS + " seconds. Narrow it with 'path' or 'file_pattern'."
+                    : "No matches found for pattern: " + patternStr;
         }
-        if (count[0] >= MAX_RESULTS) {
+
+        StringBuilder result = new StringBuilder();
+        for (SearchMatch match : outcome.matches()) {
+            result.append(match.relativePath()).append(":").append(match.lineNumber())
+                    .append(": ").append(match.lineText()).append("\n");
+        }
+        if (outcome.matches().size() >= MAX_RESULTS) {
             result.append("\n... (truncated, showing first ").append(MAX_RESULTS).append(" results)");
+        }
+        if (outcome.timedOut()) {
+            result.append("\n... (search stopped after ").append(SEARCH_TIMEOUT_SECONDS)
+                    .append(" seconds; results may be incomplete)");
         }
         return result.toString();
     }
@@ -140,61 +133,136 @@ public class SearchFilesToolExecutor implements ToolExecutor {
         return projectBase.findFileByRelativePath(AgentProjectFiles.relativeToRoot(projectBase, path));
     }
 
-    void searchInDirectory(VirtualFile dir, VirtualFile projectBase,
-                           Pattern regex, PathMatcher fileMatcher,
-                           StringBuilder result, int[] count) {
-        VirtualFile[] children = readAction(dir::getChildren);
-        if (children == null) return;
+    @NotNull FindModel findModelFor(@NotNull String patternStr,
+                                    @NotNull VirtualFile searchDir,
+                                    @NotNull VirtualFile projectBase) {
+        FindModel model = new FindModel();
+        model.setStringToFind(patternStr);
+        model.setRegularExpressions(true);
+        model.setCaseSensitive(false);
+        model.setWholeWordsOnly(false);
+        model.setMultipleFiles(true);
+        model.setFindAll(true);
+        model.setSearchContext(FindModel.SearchContext.ANY);
+        model.setSearchInProjectFiles(false);
+        model.setCustomScope(false);
+        model.setModuleName(null);
+        model.setFileFilter(null);
+        if (searchDir.equals(projectBase) && isProjectContent(projectBase)) {
+            model.setProjectScope(true);
+            model.setDirectoryName(null);
+        } else {
+            model.setProjectScope(false);
+            model.setDirectoryName(searchDir.getPath());
+            model.setWithSubdirectories(true);
+        }
+        return model;
+    }
 
-        for (VirtualFile child : children) {
-            if (count[0] >= MAX_RESULTS) return;
+    @NotNull SearchOutcome findMatches(@NotNull FindModel model,
+                                       @Nullable PathMatcher fileMatcher,
+                                       @NotNull VirtualFile searchDir,
+                                       @NotNull VirtualFile projectBase) {
+        List<SearchMatch> matches = new ArrayList<>();
+        Set<String> seenLines = new HashSet<>();
+        AtomicBoolean timedOut = new AtomicBoolean(false);
+        ProgressIndicator indicator = new EmptyProgressIndicator();
+        ScheduledFuture<?> timeout = AppExecutorUtil.getAppScheduledExecutorService().schedule(() -> {
+            timedOut.set(true);
+            indicator.cancel();
+        }, SEARCH_TIMEOUT_SECONDS, TimeUnit.SECONDS);
 
-            if (child.isDirectory()) {
-                if (SKIP_DIRS.contains(child.getName()) || isExcludedFromSearch(child)) continue;
-                searchInDirectory(child, projectBase, regex, fileMatcher, result, count);
-            } else {
-                if (isBinaryFile(child)) continue;
-                if (fileMatcher != null && !fileMatcher.matches(java.nio.file.Path.of(child.getName()))) continue;
-
-                searchInFile(child, projectBase, regex, result, count);
+        try {
+            FindInProjectUtil.findUsages(model, project, indicator,
+                    new FindUsagesProcessPresentation(new UsageViewPresentation()), Set.of(),
+                    usage -> collect(usage, fileMatcher, searchDir, projectBase, matches, seenLines));
+        } catch (ProcessCanceledException e) {
+            if (!timedOut.get()) {
+                throw e;
             }
+        } finally {
+            timeout.cancel(false);
+        }
+
+        List<SearchMatch> sorted;
+        synchronized (matches) {
+            sorted = new ArrayList<>(matches);
+        }
+        sorted.sort(Comparator.comparing(SearchMatch::relativePath).thenComparingInt(SearchMatch::lineNumber));
+        return new SearchOutcome(sorted, timedOut.get());
+    }
+
+    private boolean collect(@NotNull UsageInfo usage,
+                            @Nullable PathMatcher fileMatcher,
+                            @NotNull VirtualFile searchDir,
+                            @NotNull VirtualFile projectBase,
+                            @NotNull List<SearchMatch> matches,
+                            @NotNull Set<String> seenLines) {
+        VirtualFile file = usage.getVirtualFile();
+        if (file == null || !isSearchable(file, fileMatcher, searchDir)) {
+            return true;
+        }
+        SearchMatch match = ReadAccess.compute(() -> matchAt(usage, file, projectBase));
+        if (match == null) {
+            return true;
+        }
+        synchronized (matches) {
+            if (matches.size() >= MAX_RESULTS) {
+                return false;
+            }
+            if (seenLines.add(match.relativePath() + ":" + match.lineNumber())) {
+                matches.add(match);
+            }
+            return matches.size() < MAX_RESULTS;
         }
     }
 
-    void searchInFile(VirtualFile file, VirtualFile projectBase,
-                      Pattern regex, StringBuilder result, int[] count) {
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(openContent(file), StandardCharsets.UTF_8))) {
-            String relativePath = getRelativePath(file, projectBase);
-            if (relativePath == null) return;
-
-            String line;
-            int lineNumber = 0;
-            while ((line = reader.readLine()) != null) {
-                lineNumber++;
-                if (count[0] >= MAX_RESULTS) return;
-
-                Matcher matcher = regex.matcher(line);
-                if (matcher.find()) {
-                    String displayLine = line.length() > MAX_LINE_LENGTH
-                            ? line.substring(0, MAX_LINE_LENGTH) + "..."
-                            : line;
-                    result.append(relativePath).append(":").append(lineNumber)
-                            .append(": ").append(displayLine.trim()).append("\n");
-                    count[0]++;
-                }
-            }
-        } catch (Exception e) {
-            // Skip files that can't be read
+    private boolean isSearchable(@NotNull VirtualFile file,
+                                 @Nullable PathMatcher fileMatcher,
+                                 @NotNull VirtualFile searchDir) {
+        if (!isAncestor(searchDir, file) || isBinaryFile(file)) {
+            return false;
         }
+        if (fileMatcher != null && !fileMatcher.matches(java.nio.file.Path.of(file.getName()))) {
+            return false;
+        }
+        return !isIgnoredByVcs(file);
     }
 
-    /** The file's content, read from disk for local files so no VFS read access is needed. */
-    static java.io.InputStream openContent(@NotNull VirtualFile file) throws java.io.IOException {
-        if (file.isInLocalFileSystem()) {
-            return java.nio.file.Files.newInputStream(file.toNioPath());
+    boolean isProjectContent(@NotNull VirtualFile directory) {
+        return ReadAccess.compute(() -> ProjectFileIndex.getInstance(project).isInContent(directory));
+    }
+
+    boolean isIgnoredByVcs(@NotNull VirtualFile file) {
+        VcsIgnoredFiles vcsIgnoredFiles = project.getService(VcsIgnoredFiles.class);
+        return vcsIgnoredFiles != null && vcsIgnoredFiles.isIgnored(file);
+    }
+
+    private @Nullable SearchMatch matchAt(@NotNull UsageInfo usage,
+                                          @NotNull VirtualFile file,
+                                          @NotNull VirtualFile projectBase) {
+        String relativePath = getRelativePath(file, projectBase);
+        if (relativePath == null) {
+            return null;
         }
-        return file.getInputStream();
+        Document document = FileDocumentManager.getInstance().getDocument(file);
+        if (document == null) {
+            return null;
+        }
+        int offset = usage.getNavigationOffset();
+        if (offset < 0 || offset > document.getTextLength()) {
+            return null;
+        }
+        int line = document.getLineNumber(offset);
+        String lineText = document.getText(new TextRange(document.getLineStartOffset(line), document.getLineEndOffset(line)));
+        return new SearchMatch(relativePath, line + 1, displayLine(lineText));
+    }
+
+    static @NotNull String displayLine(@NotNull String line) {
+        String shortened = line.length() > MAX_LINE_LENGTH
+                ? line.substring(0, MAX_LINE_LENGTH) + "..."
+                : line;
+        return shortened.trim();
     }
 
     boolean isAncestor(VirtualFile ancestor, VirtualFile descendant) {
@@ -211,5 +279,11 @@ public class SearchFilesToolExecutor implements ToolExecutor {
         return Set.of("jar", "class", "png", "jpg", "jpeg", "gif", "ico", "svg",
                 "zip", "gz", "tar", "bin", "exe", "dll", "so", "dylib",
                 "pdf", "woff", "woff2", "ttf", "eot").contains(extension.toLowerCase());
+    }
+
+    record SearchMatch(String relativePath, int lineNumber, String lineText) {
+    }
+
+    record SearchOutcome(List<SearchMatch> matches, boolean timedOut) {
     }
 }
