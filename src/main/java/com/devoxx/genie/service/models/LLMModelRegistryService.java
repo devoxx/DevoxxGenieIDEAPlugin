@@ -142,7 +142,7 @@ public final class LLMModelRegistryService {
                         .apiKeyUsed(true)
                         .build());
 
-        String claude45Sonnet = CLAUDE_SONNET_4_5_20250929.toString();
+        String claude45Sonnet = "claude-sonnet-4-5-20250929";
         models.put(ModelProvider.Anthropic.getName() + "-" + claude45Sonnet,
                 LanguageModel.builder()
                         .provider(ModelProvider.Anthropic)
