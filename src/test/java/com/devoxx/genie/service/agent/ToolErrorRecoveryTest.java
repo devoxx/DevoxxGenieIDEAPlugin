@@ -31,6 +31,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * request with "An assistant message with 'tool_calls' must be followed by tool messages
  * responding to each 'tool_call_id'".
  *
+ * <p>Since Langchain4j 1.25.0 the default strategy writes an error tool-result before it
+ * throws, so memory no longer ends on a dangling tool call, but the request still stops.
+ *
  * <p>The fix: {@link ToolErrorRecovery#configure(AiServices)} replaces the throwing
  * default with a strategy that returns an error tool-result, keeping memory consistent
  * and giving the model a chance to self-correct.
@@ -94,13 +97,15 @@ class ToolErrorRecoveryTest {
     }
 
     /**
-     * Characterization of the issue #1193 root cause: without the recovery strategy,
-     * a hallucinated tool name throws AND leaves a dangling AiMessage(tool_calls) as
-     * the tail of chat memory — corrupting the conversation for all later requests.
-     * This documents why {@link ToolErrorRecovery} must not be removed.
+     * Characterization of Langchain4j's default behaviour without the recovery strategy:
+     * a hallucinated tool name stops the request with an exception. Before 1.25.0 it also
+     * left a dangling AiMessage(tool_calls) as the tail of chat memory (the issue #1193
+     * root cause); since 1.25.0 Langchain4j answers the call with an error tool-result
+     * before throwing. {@link ToolErrorRecovery} is still needed so the model can
+     * self-correct instead of the request being aborted.
      */
     @Test
-    void withoutRecovery_hallucinatedToolThrowsAndLeavesDanglingToolCallsInMemory() {
+    void withoutRecovery_hallucinatedToolStopsTheRequest() {
         MessageWindowChatMemory memory = MessageWindowChatMemory.withMaxMessages(100);
 
         Assistant assistant = AiServices.builder(Assistant.class)
@@ -112,11 +117,12 @@ class ToolErrorRecoveryTest {
         assertThatThrownBy(() -> assistant.chat("do something"))
                 .hasMessageContaining("no_such_tool");
 
-        // The corrupted state that produces the issue #1193 API error on the next request:
+        // Since Langchain4j 1.25.0 the tool call is answered with an error result before the throw
         List<ChatMessage> messages = memory.messages();
         ChatMessage tail = messages.get(messages.size() - 1);
-        assertThat(tail).isInstanceOf(AiMessage.class);
-        assertThat(((AiMessage) tail).hasToolExecutionRequests()).isTrue();
+        assertThat(tail).isInstanceOf(ToolExecutionResultMessage.class);
+        assertThat(((ToolExecutionResultMessage) tail).isError()).isTrue();
+        assertEveryToolCallHasItsResult(messages);
     }
 
     @Test
@@ -147,7 +153,10 @@ class ToolErrorRecoveryTest {
         assistant.chat("do something");
 
         // Memory must stay consistent: every tool_call id is answered by a result
-        List<ChatMessage> messages = memory.messages();
+        assertEveryToolCallHasItsResult(memory.messages());
+    }
+
+    private static void assertEveryToolCallHasItsResult(List<ChatMessage> messages) {
         for (int i = 0; i < messages.size(); i++) {
             if (messages.get(i) instanceof AiMessage aiMessage && aiMessage.hasToolExecutionRequests()) {
                 for (ToolExecutionRequest request : aiMessage.toolExecutionRequests()) {
