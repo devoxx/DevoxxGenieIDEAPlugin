@@ -1,10 +1,10 @@
 ---
 id: TASK-289
 title: Improve parallel sub-agents based on Codex multi-agent architecture
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-28T10:33:00Z'
-updated_date: '2026-11-28T10:07:00Z'
+updated_date: '2026-11-30T12:56:00Z'
 labels:
   - agent
   - sub-agents
@@ -112,11 +112,11 @@ The Q1–Q5 review answers and proposed follow-up sequence are in Implementation
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Second-opinion review validates or challenges each Tier 1 bug fix and quick win (shared deadline, query truncation handling, cancellation race, pool isolation, lifecycle event gating, parent model inheritance, PSI/semantic tool exposure, prompt upgrade)
-- [ ] #2 Second-opinion review evaluates Tier 2 proposals (SubAgentRole abstraction with monotonic privilege reduction, parent context injection/forking, token/cost aggregation) and clarifies overlap/sequencing with TASK-225
-- [ ] #3 Second-opinion review assesses whether Tier 3 async primitives (spawn_agent, followup_task, wait_agent, interrupt_agent) are justified within LangChain4j/IntelliJ vs. evolving parallel_explore + delegate_task
-- [ ] #4 All 5 open questions are answered in Implementation Notes or Final Summary, including PSI concurrency/read-lock safety checks
-- [ ] #5 Agreed work is broken down into concrete follow-up implementation tasks
+- [x] #1 Second-opinion review validates or challenges each Tier 1 bug fix and quick win (shared deadline, query truncation handling, cancellation race, pool isolation, lifecycle event gating, parent model inheritance, PSI/semantic tool exposure, prompt upgrade)
+- [x] #2 Second-opinion review evaluates Tier 2 proposals (SubAgentRole abstraction with monotonic privilege reduction, parent context injection/forking, token/cost aggregation) and clarifies overlap/sequencing with TASK-225
+- [x] #3 Second-opinion review assesses whether Tier 3 async primitives (spawn_agent, followup_task, wait_agent, interrupt_agent) are justified within LangChain4j/IntelliJ vs. evolving parallel_explore + delegate_task
+- [x] #4 All 5 open questions are answered in Implementation Notes or Final Summary, including PSI concurrency/read-lock safety checks
+- [x] #5 Agreed work is broken down into concrete follow-up implementation tasks
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -173,6 +173,16 @@ Eight independent reviewers (one per claim cluster, one of them blind to this ta
 7. Sub-agent progress (B5/B11/B12/R9) builds on TASK-288. Coordinate R5 worker roles with TASK-225 after the correctness work. Do not schedule R8 async lifecycle tools yet.
 
 **Follow-up evidence, 2026-11-28:** `./gradlew test --offline --tests '*ParallelExploreToolExecutorTest' --tests '*ReadOnlyToolProviderTest'` passed: 27 + 3 tests, zero failures. The separate offline probe used the compiled memory class and reproduced the B14 states; it was not a live-provider test. Passing existing tests does not verify the proposed fixes. Cancellation interleavings, B12 cross-tab leakage, transport interruption on Bedrock/Azure, and read-lock stall duration remain unverified at runtime. No code changes or follow-up task creation in this review.
+
+### Owner sign-off, 2026-11-30
+
+The task owner accepted the review and the proposed split. Gaps found while checking AC #5 and how they were resolved:
+- Step 6 of the split (R3/R4 tool expansion with the prompt upgrade) had no task: created TASK-289.8, depending on TASK-289.3, TASK-303 and TASK-306.
+- Side defects without a task: 1 → TASK-304 (spec max concurrency), 3 → TASK-303 (PSI read-lock freeze), 5 → TASK-305 (ChromaDB collection race), 6 → TASK-306 (Java PSI tools missing from auto-approve), 7 → TASK-307 (ThreadPoolManager lifecycle). Side defect 2 is covered by TASK-289.7 and side defect 4 by TASK-289.1.
+- R5 (worker roles) gets no task of its own: coordinate with TASK-225 after the correctness sub-tasks. R8 (async lifecycle tools) stays deferred, per Q4.
+- Prerequisites TASK-285 and TASK-288 are Done. B9 and the B15 docs contradiction (`agent-mode.md:375` vs `:392`) were re-checked against master. The rest of the review was read on `local/test-283-285`, so line references in the sub-tasks may have drifted slightly.
+
+The owner chose to close this spike now rather than keep it open as an umbrella; the sub-tasks are tracked independently. Execution order: 289.1 → 289.2 → 289.3 → 289.4 → 289.5 → 289.6 → 289.7 → 289.8.
 <!-- SECTION:NOTES:END -->
 
 ## Comments
@@ -388,3 +398,16 @@ Detailed review 8/8
 
 ---
 <!-- COMMENTS:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Spike complete. Compared DevoxxGenie's `parallel_explore` sub-agents with Codex's multi-agent system, had every claim checked by independent second-opinion reviews, and recorded 15 defects (B1–B15), a roadmap (R1–R9) and answers to Q1–Q5. No source code was changed.
+
+Follow-up work:
+- Sub-tasks: TASK-289.1 (memory integrity), 289.2 (cancellation and truthful outcomes), 289.3 (disabled tools in sub-agents), 289.4 (deadline, skipped queries, bounded result), 289.5 (main-chat model and bounded context), 289.6 (per-tab sub-agent progress), 289.7 (token usage and cost), 289.8 (more read-only tools and updated prompts).
+- Separate tasks for defects outside the sub-agent code: TASK-303 (PSI read-lock freeze), TASK-304 (spec max concurrency), TASK-305 (ChromaDB collection race), TASK-306 (Java PSI tools auto-approve), TASK-307 (thread pool lifecycle).
+- Not scheduled: async lifecycle tools (R8) are deferred; worker roles (R5) are to be coordinated with TASK-225.
+
+Risk: most findings are traced from source rather than reproduced, so each follow-up task starts with a reproducing test.
+<!-- SECTION:FINAL_SUMMARY:END -->
