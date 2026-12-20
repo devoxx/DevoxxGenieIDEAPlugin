@@ -1,10 +1,41 @@
 package com.devoxx.genie.util;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class TemplateVariableEscaperTest {
+
+    @ParameterizedTest
+    @MethodSource("braceCases")
+    void escape_onlyEscapesPairedDelimiters(String input, String expected) {
+        String escaped = TemplateVariableEscaper.escape(input);
+        assertThat(escaped).isEqualTo(expected);
+        assertThat(TemplateVariableEscaper.escape(escaped)).isEqualTo(expected);
+    }
+
+    private static Stream<Arguments> braceCases() {
+        String kotlin = "Log.d(\"tag\", \"result=${result.ifEmpty { \"EMPTY\" }}\")";
+        return Stream.of(
+                Arguments.of(kotlin, kotlin),
+                Arguments.of("if (a) { if (b) { if (c) { run() }}}", "if (a) { if (b) { if (c) { run() }}}"),
+                Arguments.of("{{ unfinished\n" + kotlin, "{{ unfinished\n" + kotlin),
+                Arguments.of("{{name}}\n" + kotlin, "\\{\\{name\\}\\}\n" + kotlin),
+                Arguments.of("}} {{a}} }} {{b}} }}}", "}} \\{\\{a\\}\\} }} \\{\\{b\\}\\} }}}"),
+                Arguments.of("{{a}}}", "\\{\\{a\\}\\}\\}"),
+                Arguments.of("{{{a}}", "\\{\\{\\{a\\}\\}"),
+                Arguments.of("{{a}}}}}", "\\{\\{a\\}\\}\\}\\}\\}"),
+                Arguments.of("{{\na\n}}", "\\{\\{\na\n\\}\\}"),
+                Arguments.of("{{ outer {{inner}}", "{{ outer \\{\\{inner\\}\\}"),
+                Arguments.of("{{a} b}}", "{{a} b}}"),
+                Arguments.of("{{unclosed", "{{unclosed")
+        );
+    }
 
     @Test
     void escape_tripleOpenAndCloseBraces() {
@@ -66,10 +97,9 @@ class TemplateVariableEscaperTest {
 
     @Test
     void escape_quadrupleBraces() {
-        // Four braces: triple-brace escape runs first, then remaining brace
-        // pairs with escaped brace neighbor to form {{ which is also escaped
         String input = "{{{{ test }}}}";
         String escaped = TemplateVariableEscaper.escape(input);
+        assertThat(escaped).isEqualTo("\\{\\{\\{\\{ test \\}\\}\\}\\}");
         assertThat(escaped).doesNotContain("{{{");
         assertThat(escaped).doesNotContain("}}}");
         assertThat(escaped).doesNotContain("{{");
@@ -80,6 +110,7 @@ class TemplateVariableEscaperTest {
     void escape_adjacentTripleBraces() {
         String input = "{{{a}}}{{{b}}}";
         String escaped = TemplateVariableEscaper.escape(input);
+        assertThat(escaped).isEqualTo("\\{\\{\\{a\\}\\}\\}\\{\\{\\{b\\}\\}\\}");
         assertThat(escaped).doesNotContain("{{{");
         assertThat(escaped).doesNotContain("}}}");
     }

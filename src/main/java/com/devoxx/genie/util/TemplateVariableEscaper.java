@@ -14,8 +14,9 @@ public class TemplateVariableEscaper {
 
     /**
      * Escapes LangChain4j template variables in the given text.
-     * Handles both triple braces ({{{...}}}) and double braces ({{...}}).
-     * Triple braces are escaped first to avoid partial matches.
+     * Escapes both runs of two or more braces around a variable, even if their
+     * lengths differ. An intervening brace breaks the match. Single and unmatched
+     * braces, such as consecutive closing braces in Kotlin code, are kept verbatim.
      *
      * @param text The text containing template variables to escape
      * @return The text with escaped template variables
@@ -24,13 +25,43 @@ public class TemplateVariableEscaper {
         if (text == null) {
             return null;
         }
-        // Escape triple braces FIRST (Mustache unescaped variable syntax),
-        // then double braces (Mustache escaped variable syntax).
-        // Order matters: replacing {{ first would break {{{ handling.
-        return text
-                .replace("{{{", "\\{\\{\\{")
-                .replace("}}}", "\\}\\}\\}")
-                .replace("{{", "\\{\\{")
-                .replace("}}", "\\}\\}");
+        int i = text.indexOf("{{");
+        if (i < 0) {
+            return text;
+        }
+
+        StringBuilder escaped = new StringBuilder();
+        int copied = 0;
+        int openStart = -1;
+        int openEnd = 0;
+        while (i < text.length()) {
+            int start = i;
+            char brace = text.charAt(i++);
+            if (brace != '{' && brace != '}') {
+                continue;
+            }
+            while (i < text.length() && text.charAt(i) == brace) {
+                i++;
+            }
+
+            if (i - start == 1) {
+                openStart = -1;
+            } else if (brace == '{') {
+                openStart = start;
+                openEnd = i;
+            } else if (openStart >= 0) {
+                escaped.append(text, copied, openStart);
+                for (int j = openStart; j < openEnd; j++) {
+                    escaped.append("\\{");
+                }
+                escaped.append(text, openEnd, start);
+                for (int j = start; j < i; j++) {
+                    escaped.append("\\}");
+                }
+                copied = i;
+                openStart = -1;
+            }
+        }
+        return copied == 0 ? text : escaped.append(text, copied, text.length()).toString();
     }
 }
