@@ -290,7 +290,7 @@ dependencies {
     // persisted configurations still load. SSE-only servers (issue #1151) are not supported.
     val lg4j_version = "1.25.0"
     val lg4j_beta_version = "1.25.0-beta35"
-    val awsSdkVersion = "2.60.4"
+    val awsSdkVersion = "2.61.3"
     val retrofitVersion = "3.0.0"
     val sqliteVersion = "3.55.0.0"
     val dockerJavaVersion = "3.7.1"
@@ -309,7 +309,7 @@ dependencies {
     val nettyVersion = "4.2.22.Final"
     val composeCompileVersion = "1.7.3"
     val skikoVersion = "0.8.18"
-    val logbackVersion = "1.6.8"
+    val logbackVersion = "1.6.10"
     val gitignoreReaderVersion = "2.0.0"
     val quickJs4jVersion = "0.2.0"
     val junitJupiterVersion = "6.1.3"
