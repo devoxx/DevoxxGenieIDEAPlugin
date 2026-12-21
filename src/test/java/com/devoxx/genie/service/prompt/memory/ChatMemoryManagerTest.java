@@ -90,8 +90,26 @@ class ChatMemoryManagerTest {
     }
 
     @Test
+    void testAddUserMessagePreservesKotlinInPrompt() {
+        when(mockProject.getLocationHash()).thenReturn(TEST_MEMORY_KEY);
+        String kotlin = "${result.ifEmpty { \"EMPTY\" }}";
+        ChatMessageContext context = ChatMessageContext.builder()
+                .project(mockProject)
+                .userPrompt(kotlin + "\n{{title}}")
+                .build();
+
+        chatMemoryManager.addUserMessage(context);
+
+        ArgumentCaptor<ChatMessage> messageCaptor = ArgumentCaptor.forClass(ChatMessage.class);
+        verify(mockChatMemoryService).addMessageByKey(eq(TEST_MEMORY_KEY), messageCaptor.capture());
+        UserMessage message = assertInstanceOf(UserMessage.class, messageCaptor.getValue());
+        assertEquals(kotlin + "\n\\{\\{title\\}\\}", message.singleText());
+    }
+
+    @Test
     void testAddUserMessageTextOnlyPath() {
-        UserMessage textMessage = UserMessage.from("Hello world");
+        String file = "<FileContents>${result.ifEmpty { \"EMPTY\" }}</FileContents>";
+        UserMessage textMessage = UserMessage.from(file);
         when(mockContext.getUserMessage()).thenReturn(textMessage);
 
         ArgumentCaptor<ChatMessage> messageCaptor = ArgumentCaptor.forClass(ChatMessage.class);
@@ -106,14 +124,14 @@ class ChatMemoryManagerTest {
 
         // Should be single text
         assertTrue(capturedUserMessage.hasSingleText());
-        assertEquals("Hello world", capturedUserMessage.singleText());
+        assertEquals(file, capturedUserMessage.singleText());
     }
 
     @Test
     void testAddUserMessageWithTemplateVariablesInMultimodal() {
         // Template variables like {{var}} should be escaped in text but images preserved
         UserMessage multimodalMessage = UserMessage.from(
-                TextContent.from("Describe {{this}} image"),
+                TextContent.from("Describe {{this}} image\n${result.ifEmpty { \"EMPTY\" }}"),
                 ImageContent.from("imagedata", "image/jpeg")
         );
 
@@ -136,7 +154,7 @@ class ChatMemoryManagerTest {
 
         // Text should have template variables escaped
         TextContent textContent = (TextContent) contents.get(0);
-        assertNotNull(textContent.text());
+        assertEquals("Describe \\{\\{this\\}\\} image\n${result.ifEmpty { \"EMPTY\" }}", textContent.text());
 
         // Image should be preserved as-is
         ImageContent imageContent = (ImageContent) contents.get(1);
