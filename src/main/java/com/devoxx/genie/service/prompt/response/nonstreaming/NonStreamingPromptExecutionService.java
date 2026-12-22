@@ -91,9 +91,11 @@ public class NonStreamingPromptExecutionService {
             );
 
         // Apply a wall-clock cap to every prompt — simple prompts use the per-request timeout,
-        // agent/MCP conversations use the (much longer) agent cap. The agent cap is a safety
-        // net against silent hangs (e.g. an MCP tool that never returns); individual HTTP
-        // round trips still have their own per-request timeouts via the Langchain4j SDK.
+        // agent/MCP conversations use the agent cap, but never shorter than the per-request
+        // timeout so one configured round trip can always finish (issue #1486). The agent cap
+        // is a safety net against silent hangs (e.g. an MCP tool that never returns);
+        // individual HTTP round trips still have their own per-request timeouts via the
+        // Langchain4j SDK.
         DevoxxGenieStateService settings = DevoxxGenieStateService.getInstance();
         boolean isAgentOrMcp = Boolean.TRUE.equals(settings.getAgentModeEnabled())
                 || MCPService.isMCPEnabled();
@@ -152,17 +154,22 @@ public class NonStreamingPromptExecutionService {
      * <p>Agent/MCP conversations use {@code agentCapSeconds} (default
      * {@link com.devoxx.genie.model.Constant#AGENT_MAX_EXECUTION_SECONDS}) because they make
      * multiple tool round-trips and the per-request HTTP timeout is not a sufficient safety
-     * net. Simple prompts use the caller's per-request {@code requestedSeconds} (default 60s).
+     * net. The cap never goes below the caller's per-request {@code requestedSeconds}: a
+     * configured round trip longer than the agent cap would otherwise be killed mid-flight
+     * while its HTTP request keeps running (issue #1486). Simple prompts use the per-request
+     * {@code requestedSeconds} directly (fallback 60s when unset).
      *
      * <p>Package-private for unit testing.
      */
     static long resolveTimeoutSeconds(Integer requestedSeconds, boolean isAgentOrMcp, Integer agentCapSeconds) {
+        long requested = requestedSeconds == null || requestedSeconds <= 0 ? 60L : requestedSeconds;
         if (isAgentOrMcp) {
-            return agentCapSeconds == null || agentCapSeconds <= 0
+            long agentCap = agentCapSeconds == null || agentCapSeconds <= 0
                     ? com.devoxx.genie.model.Constant.AGENT_MAX_EXECUTION_SECONDS
                     : agentCapSeconds;
+            return Math.max(agentCap, requested);
         }
-        return requestedSeconds == null || requestedSeconds <= 0 ? 60L : requestedSeconds;
+        return requested;
     }
 
     /**
