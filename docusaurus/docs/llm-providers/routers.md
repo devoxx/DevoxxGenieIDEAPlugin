@@ -2,8 +2,8 @@
 sidebar_position: 4
 sidebar_label: Routers
 title: LLM Routers
-description: Use LLM routers such as OpenRouter, OrcaRouter, UberLLM, Requesty, WorldRouter, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
-keywords: [devoxxgenie, llm router, openrouter, orcarouter, uberllm, requesty, worldrouter, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
+description: Use LLM routers such as OpenRouter, OrcaRouter, MartLLM, Requesty, WorldRouter, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
+keywords: [devoxxgenie, llm router, openrouter, orcarouter, martllm, requesty, worldrouter, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
 image: /img/devoxxgenie-social-card.jpg
 ---
 
@@ -19,7 +19,7 @@ Supported routers:
 
 1. [OpenRouter](#openrouter)
 2. [OrcaRouter](#orcarouter)
-3. [UberLLM](#uberllm)
+3. [MartLLM](#martllm)
 4. [Requesty](#requesty)
 5. [WorldRouter](#worldrouter)
 6. [DemonRoute](#demonroute)
@@ -92,25 +92,25 @@ OrcaRouter support was added for request #1291. The model list was checked again
 
 *Check the [OrcaRouter model list](https://www.orcarouter.ai/models) for current rates.*
 
-## UberLLM
+## MartLLM
 
-[UberLLM](https://uberllm.dev) is an OpenAI-compatible router that offers models from several vendors through one API key.
+[MartLLM](https://martllm.com?ref=agent:devoxxgenie) (formerly UberLLM) is an OpenAI-compatible router that offers models from several vendors through one API key.
 
-DevoxxGenie talks to `https://api.uberllm.dev/v1` and builds the model list from its `/models` endpoint, keeping models that return text. Context window and prices come from that catalog. A model that doesn't list a context window is assumed to have 128K.
+DevoxxGenie talks to `https://api.martllm.com/v1` and builds the model list from its `/models` endpoint, keeping models that return text. Context window and prices come from that catalog. A model that doesn't list a context window is assumed to have 128K.
 
 ### Setup
 
-1. Create an account and an API key at [uberllm.dev/signup](https://uberllm.dev/signup). Credit is prepaid, with no monthly fee
-2. In DevoxxGenie settings, open the **Routers** tab, enable "UberLLM" and paste your API key
+1. Create an account and an API key at [martllm.com/signup](https://martllm.com/signup?ref=agent:devoxxgenie). Credit is prepaid, with no monthly fee
+2. In DevoxxGenie settings, open the **Routers** tab, enable "MartLLM" and paste your API key
 3. Select a model from the list
 
 ### Configuration
 
-- **API Key**: Your UberLLM API key
+- **API Key**: Your MartLLM API key (keys saved under the old UberLLM name keep working)
 - **Model**: Model ids use the `vendor/model` form, such as `deepseek/deepseek-v3.2` or `anthropic/claude-sonnet-4.5`
 - **Parameters**: Temperature, Top P, and the max output tokens from your chat model settings
 
-*Check the [UberLLM model list](https://uberllm.dev/models) for current rates.*
+*Check the [MartLLM model list](https://martllm.com/models?ref=agent:devoxxgenie) for current rates.*
 
 ## Requesty
 
