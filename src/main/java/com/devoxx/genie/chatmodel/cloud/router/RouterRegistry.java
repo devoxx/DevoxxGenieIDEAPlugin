@@ -77,6 +77,20 @@ public final class RouterRegistry {
             null,
             null);
 
+    private static final RouterDefinition STRAITLY = new RouterDefinition(
+            ModelProvider.Straitly,
+            "Straitly",
+            "https://api.straitly.ai/v1",
+            List.of("/models"),
+            "straitlyKey",
+            "https://straitly.ai/console/keys",
+            null,
+            new CatalogFields("name",
+                    List.of("context_length", "top_provider.context_length"),
+                    "pricing.prompt", "pricing.completion", 1_000_000,
+                    "architecture.output_modalities", "text"),
+            null);
+
     private static final RouterDefinition DEMON_ROUTE = new RouterDefinition(
             ModelProvider.DemonRoute,
             "DemonRoute",
@@ -89,7 +103,7 @@ public final class RouterRegistry {
             null);
 
     private static final List<RouterDefinition> DEFINITIONS =
-            List.of(OPEN_ROUTER, ORCA_ROUTER, UBER_LLM, REQUESTY, WORLD_ROUTER, DEMON_ROUTE);
+            List.of(OPEN_ROUTER, ORCA_ROUTER, UBER_LLM, REQUESTY, WORLD_ROUTER, STRAITLY, DEMON_ROUTE);
 
     private RouterRegistry() {
     }

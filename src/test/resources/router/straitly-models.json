@@ -1,0 +1,38 @@
+{
+  "data": [
+    {
+      "id": "claude-fable-5.2",
+      "name": "Claude Fable 5.2",
+      "context_length": 1000000,
+      "architecture": {
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "top_provider": {
+        "context_length": 1000000
+      },
+      "pricing": {
+        "prompt": "0.0000048",
+        "completion": "0.000024"
+      }
+    },
+    {
+      "id": "deepseek/deepseek-v4-1-flash-1017",
+      "name": "DeepSeek V4.1 Flash 1017",
+      "context_length": 1048576,
+      "architecture": {
+        "output_modalities": [
+          "text"
+        ]
+      },
+      "top_provider": {
+        "context_length": 1048576
+      },
+      "pricing": {
+        "prompt": "0.00000009",
+        "completion": "0.00000036"
+      }
+    }
+  ]
+}
