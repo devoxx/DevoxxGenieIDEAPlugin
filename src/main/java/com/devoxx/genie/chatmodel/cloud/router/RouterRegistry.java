@@ -37,13 +37,15 @@ public final class RouterRegistry {
                     "endpoint_capabilities", "chat_completions"),
             null);
 
-    private static final RouterDefinition UBER_LLM = new RouterDefinition(
+    // MartLLM was called UberLLM: the enum constant and the "uberLlmKey" credential keep the old name,
+    // so saved keys, router settings and selected models carry over.
+    private static final RouterDefinition MART_LLM = new RouterDefinition(
             ModelProvider.UberLLM,
-            "UberLLM",
-            "https://api.uberllm.dev/v1",
+            "MartLLM",
+            "https://api.martllm.com/v1",
             List.of("/models"),
             "uberLlmKey",
-            "https://uberllm.dev/dashboard/keys",
+            "https://martllm.com/signup?ref=agent:devoxxgenie&next=/dashboard/keys",
             null,
             new CatalogFields("display_name",
                     List.of("context_length", "top_provider.context_length"),
@@ -89,7 +91,7 @@ public final class RouterRegistry {
             null);
 
     private static final List<RouterDefinition> DEFINITIONS =
-            List.of(OPEN_ROUTER, ORCA_ROUTER, UBER_LLM, REQUESTY, WORLD_ROUTER, DEMON_ROUTE);
+            List.of(OPEN_ROUTER, ORCA_ROUTER, MART_LLM, REQUESTY, WORLD_ROUTER, DEMON_ROUTE);
 
     private RouterRegistry() {
     }
