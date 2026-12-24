@@ -31,7 +31,8 @@ class RouterRegistryTest {
     void registry_hasExpectedRouters() {
         assertThat(RouterRegistry.definitions()).extracting(RouterDefinition::provider)
                 .containsExactly(ModelProvider.OpenRouter, ModelProvider.OrcaRouter, ModelProvider.UberLLM,
-                        ModelProvider.Requesty, ModelProvider.WorldRouter, ModelProvider.DemonRoute);
+                        ModelProvider.Requesty, ModelProvider.WorldRouter,
+                        ModelProvider.Flatkey, ModelProvider.DemonRoute);
     }
 
     @Test
@@ -148,6 +149,33 @@ class RouterRegistryTest {
                 .containsExactly("claude-sonnet-5-5", "gpt-5.4-mini");
         assertThat(models).allSatisfy(model ->
                 assertThat(model.getProvider()).isEqualTo(ModelProvider.WorldRouter));
+    }
+
+    @Test
+    void flatkey_sampleCatalogKeepsTextModelsOnly() {
+        RouterDefinition def = RouterRegistry.find(ModelProvider.Flatkey).orElseThrow();
+        String catalog = """
+                {"object": "list", "data": [
+                    {"id": "deepseek-v4-1-flash-1214", "object": "model", "type": "text", "context_length": 1000000},
+                    {"id": "seedream-5-0", "object": "model", "type": "image"},
+                    {"id": "seedance-2.0-mini", "object": "model", "type": "video"},
+                    {"id": "sonilo-video-to-music", "object": "model", "type": "audio"},
+                    {"id": "glm-5.3", "object": "model", "type": "text"}
+                ]}
+                """;
+
+        List<LanguageModel> models = RouterCatalogParser.parse(def, catalog);
+
+        assertThat(def.baseUrl()).isEqualTo("https://router.flatkey.ai/v1");
+        assertThat(def.keyUrl()).isEqualTo("https://console.flatkey.ai/keys");
+        assertThat(def.maxTokens()).isNull();
+        // Image, video and audio entries are dropped; an entry without a window gets the default
+        assertThat(models).extracting(LanguageModel::getModelName)
+                .containsExactly("deepseek-v4-1-flash-1214", "glm-5.3");
+        assertThat(models).extracting(LanguageModel::getInputMaxTokens)
+                .containsExactly(1_000_000, RouterCatalogParser.DEFAULT_CONTEXT_WINDOW);
+        assertThat(models).allSatisfy(model ->
+                assertThat(model.getProvider()).isEqualTo(ModelProvider.Flatkey));
     }
 
     @Test

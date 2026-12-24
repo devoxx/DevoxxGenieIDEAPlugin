@@ -31,6 +31,7 @@ public enum ModelProvider {
     UberLLM("UberLLM", Type.ROUTER),
     Requesty("Requesty", Type.ROUTER),
     WorldRouter("WorldRouter", Type.ROUTER),
+    Flatkey("Flatkey", Type.ROUTER),
     DemonRoute("DemonRoute", Type.ROUTER),
     DeepSeek("DeepSeek", Type.CLOUD),
     Grok("Grok", Type.CLOUD),
