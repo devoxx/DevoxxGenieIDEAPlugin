@@ -2,8 +2,8 @@
 sidebar_position: 4
 sidebar_label: Routers
 title: LLM Routers
-description: Use LLM routers such as OpenRouter, OrcaRouter, UberLLM, Requesty, WorldRouter, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
-keywords: [devoxxgenie, llm router, openrouter, orcarouter, uberllm, requesty, worldrouter, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
+description: Use LLM routers such as OpenRouter, OrcaRouter, UberLLM, Requesty, WorldRouter, Flatkey, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
+keywords: [devoxxgenie, llm router, openrouter, orcarouter, uberllm, requesty, worldrouter, flatkey, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
 image: /img/devoxxgenie-social-card.jpg
 ---
 
@@ -22,8 +22,9 @@ Supported routers:
 3. [UberLLM](#uberllm)
 4. [Requesty](#requesty)
 5. [WorldRouter](#worldrouter)
-6. [DemonRoute](#demonroute)
-7. [Cloudflare AI Gateway](#cloudflare-ai-gateway)
+6. [Flatkey](#flatkey)
+7. [DemonRoute](#demonroute)
+8. [Cloudflare AI Gateway](#cloudflare-ai-gateway)
 
 ## How the Routers tab works
 
@@ -150,6 +151,31 @@ Requesty support was contributed by Thibault Jaigu (#1303). It hasn't been teste
 3. Select **WorldRouter** and a chat model in the DevoxxGenie tool window. Use a chat model from the [model catalog](https://worldrouter.ai/models), such as `claude-sonnet-5-5`.
 
 See the catalog for current prices and context limits. DevoxxGenie uses its default context limit and does not import price estimates for this router.
+
+## Flatkey
+
+[Flatkey](https://docs.flatkey.ai) is an OpenAI-compatible platform that offers models from several vendors, such as DeepSeek, Qwen, GLM, Kimi and Gemini, through one API key.
+
+DevoxxGenie talks to `https://router.flatkey.ai/v1` and builds the model list from its `/models` endpoint, keeping text models only. Image, video and audio models are left out. A model that doesn't list a context window is assumed to have 128K. The list has no prices, so the model dropdown shows none and the project scan cost estimate reports $0.00000.
+
+### Setup
+
+1. Create an account at [console.flatkey.ai](https://console.flatkey.ai) and top it up. Credit is prepaid, with no monthly fee
+2. Create an API key on the [API Keys page](https://console.flatkey.ai/keys). Keys start with `sk-`
+3. In DevoxxGenie settings, open the **Routers** tab, enable "Flatkey" and paste your API key
+4. Select a model from the list
+
+### Configuration
+
+- **API Key**: Your Flatkey API key
+- **Model**: Model ids are plain names, such as `deepseek-v4-1-flash-1214` or `glm-5.3`
+- **Parameters**: Temperature, Top P, and the max output tokens from your chat model settings
+
+:::note Testing status
+Flatkey support was contributed by Flatkey. It hasn't been tested against the live service by the maintainers.
+:::
+
+*Check the model list at `flatkey.ai/models` for current rates.*
 
 ## DemonRoute
 
