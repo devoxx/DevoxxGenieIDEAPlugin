@@ -2,8 +2,8 @@
 sidebar_position: 4
 sidebar_label: Routers
 title: LLM Routers
-description: Use LLM routers such as OpenRouter, OrcaRouter, UberLLM, Requesty, WorldRouter, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
-keywords: [devoxxgenie, llm router, openrouter, orcarouter, uberllm, requesty, worldrouter, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
+description: Use LLM routers such as OpenRouter, OrcaRouter, UberLLM, Requesty, WorldRouter, Xindu, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
+keywords: [devoxxgenie, llm router, openrouter, orcarouter, uberllm, requesty, worldrouter, xindu, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
 image: /img/devoxxgenie-social-card.jpg
 ---
 
@@ -22,8 +22,9 @@ Supported routers:
 3. [UberLLM](#uberllm)
 4. [Requesty](#requesty)
 5. [WorldRouter](#worldrouter)
-6. [DemonRoute](#demonroute)
-7. [Cloudflare AI Gateway](#cloudflare-ai-gateway)
+6. [Xindu](#xindu)
+7. [DemonRoute](#demonroute)
+8. [Cloudflare AI Gateway](#cloudflare-ai-gateway)
 
 ## How the Routers tab works
 
@@ -150,6 +151,16 @@ Requesty support was contributed by Thibault Jaigu (#1303). It hasn't been teste
 3. Select **WorldRouter** and a chat model in the DevoxxGenie tool window. Use a chat model from the [model catalog](https://worldrouter.ai/models), such as `claude-sonnet-5-5`.
 
 See the catalog for current prices and context limits. DevoxxGenie uses its default context limit and does not import price estimates for this router.
+
+## Xindu
+
+[Xindu](https://xindu.xyz) is an OpenAI-compatible multi-model router. DevoxxGenie uses the base URL `https://xindu.xyz/v1` and fetches the key-scoped model list from its authenticated `/models` endpoint, keeping models that support OpenAI Chat Completions when endpoint types are reported.
+
+1. Create an account and generate an API key at [xindu.xyz](https://xindu.xyz).
+2. In DevoxxGenie settings, open **Routers**, enable **Xindu**, paste your API key, and apply the settings.
+3. Select **Xindu** and a chat model from your key group (such as `deepseek-v3.2`, `claude-sonnet-4-6`, or `gpt-5.4-mini`) in the DevoxxGenie tool window.
+
+Entries without context window or pricing metadata use DevoxxGenie's 128K default context limit and show no price estimate.
 
 ## DemonRoute
 

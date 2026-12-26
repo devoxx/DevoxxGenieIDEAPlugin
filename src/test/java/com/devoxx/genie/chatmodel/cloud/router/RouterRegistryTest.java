@@ -31,7 +31,8 @@ class RouterRegistryTest {
     void registry_hasExpectedRouters() {
         assertThat(RouterRegistry.definitions()).extracting(RouterDefinition::provider)
                 .containsExactly(ModelProvider.OpenRouter, ModelProvider.OrcaRouter, ModelProvider.UberLLM,
-                        ModelProvider.Requesty, ModelProvider.WorldRouter, ModelProvider.DemonRoute);
+                        ModelProvider.Requesty, ModelProvider.WorldRouter, ModelProvider.Xindu,
+                        ModelProvider.DemonRoute);
     }
 
     @Test
@@ -148,6 +149,32 @@ class RouterRegistryTest {
                 .containsExactly("claude-sonnet-5-5", "gpt-5.4-mini");
         assertThat(models).allSatisfy(model ->
                 assertThat(model.getProvider()).isEqualTo(ModelProvider.WorldRouter));
+    }
+
+    @Test
+    void xindu_keepsOpenAiChatModelsAndPlainEntries() {
+        RouterDefinition def = RouterRegistry.find(ModelProvider.Xindu).orElseThrow();
+        String catalog = """
+                {"object": "list", "data": [
+                    {"id": "claude-sonnet-4-6", "object": "model", "supported_endpoint_types": ["openai", "anthropic"]},
+                    {"id": "deepseek-v3.2", "object": "model", "supported_endpoint_types": []},
+                    {"id": "gpt-5.4-mini", "object": "model"},
+                    {"id": "responses-only-fixture", "object": "model", "supported_endpoint_types": ["openai-response"]},
+                    {"id": "image-only-fixture", "object": "model", "supported_endpoint_types": ["image-generation"]}
+                ]}
+                """;
+
+        List<LanguageModel> models = RouterCatalogParser.parse(def, catalog);
+
+        assertThat(def.baseUrl()).isEqualTo("https://xindu.xyz/v1");
+        assertThat(def.keyUrl()).isEqualTo("https://xindu.xyz");
+        assertThat(def.credentialSubKey()).isEqualTo("xinduKey");
+        assertThat(def.modelEndpoints()).containsExactly("/models");
+        assertThat(def.maxTokens()).isNull();
+        assertThat(models).extracting(LanguageModel::getModelName)
+                .containsExactly("claude-sonnet-4-6", "deepseek-v3.2", "gpt-5.4-mini");
+        assertThat(models).allSatisfy(model ->
+                assertThat(model.getProvider()).isEqualTo(ModelProvider.Xindu));
     }
 
     @Test
