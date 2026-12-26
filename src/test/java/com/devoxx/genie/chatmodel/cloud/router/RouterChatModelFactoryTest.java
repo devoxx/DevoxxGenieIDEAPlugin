@@ -453,6 +453,86 @@ class RouterChatModelFactoryTest {
         String message = RouterChatModelFactory.safeMessage(new IOException("rejected key-a today"), "key-a");
 
         assertThat(message).contains("IOException").contains("rejected").doesNotContain("key-a");
+        assertThat(RouterChatModelFactory.safeMessage(new IOException("plain error"), ""))
+                .isEqualTo("IOException: plain error");
+    }
+
+    @Test
+    void joinUrl_and_safeUrl_normalizeAndScrubCredentials() {
+        assertThat(RouterChatModelFactory.joinUrl("  https://router.test/v1///  ", "/models"))
+                .isEqualTo("https://router.test/v1/models");
+
+        assertThat(RouterChatModelFactory.safeUrl("https://router.test/v1/models", "sk-secret"))
+                .isEqualTo("https://router.test/v1/models");
+        assertThat(RouterChatModelFactory.safeUrl("sk-secret/models", "sk-secret"))
+                .isEqualTo("***/models");
+        assertThat(RouterChatModelFactory.safeUrl("https://user:pass@proxy.test:8443/v1/models?api_key=tok#frag", "sk-secret"))
+                .isEqualTo("https://***@proxy.test:8443/v1/models?***");
+        assertThat(RouterChatModelFactory.safeUrl("https://router.test/v1/@cf/models", "sk-secret"))
+                .isEqualTo("https://router.test/v1/@cf/models");
+    }
+
+    @Test
+    void redirectOnCatalogFetch_isRefusedWithoutFollowingTarget() throws Exception {
+        String secret = "sk-redirect-secret";
+        key.set(secret);
+        AtomicInteger targetHits = new AtomicInteger();
+
+        HttpServer target = loopbackServer();
+        target.createContext("/models", exchange -> {
+            targetHits.incrementAndGet();
+            byte[] body = catalogOf("untrusted-model").getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        target.start();
+
+        HttpServer origin = loopbackServer();
+        String crossOriginTarget = "http://127.0.0.1:" + target.getAddress().getPort() + "/models";
+        origin.createContext("/cross-302", exchange -> {
+            exchange.getResponseHeaders().add("Location", crossOriginTarget);
+            exchange.sendResponseHeaders(302, -1);
+            exchange.close();
+        });
+        origin.createContext("/same-307", exchange -> {
+            exchange.getResponseHeaders().add("Location", "/local-target");
+            exchange.sendResponseHeaders(307, -1);
+            exchange.close();
+        });
+        origin.createContext("/local-target", exchange -> {
+            targetHits.incrementAndGet();
+            byte[] body = catalogOf("untrusted-local").getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        origin.start();
+
+        try {
+            String base = "http://127.0.0.1:" + origin.getAddress().getPort();
+            RouterCatalogClient real = new RouterCatalogClient.OkHttp();
+            for (String path : List.of("/cross-302", "/same-307")) {
+                notifications.set(0);
+
+                List<LanguageModel> models = factoryFor(def(base, null, path), real).getModels();
+
+                assertThat(models).as(path).isEmpty();
+                assertThat(notifications).as(path).hasValue(1);
+            }
+            assertThat(targetHits).as("redirect target must never be contacted").hasValue(0);
+        } finally {
+            origin.stop(0);
+            target.stop(0);
+        }
+    }
+
+    @Test
+    void http200ErrorEnvelope_marksEndpointFailedAndNotifies() {
+        client.respond(MODELS_URL, "{\"success\":false,\"message\":\"invalid token\",\"data\":[]}");
+
+        assertThat(factory(MODELS).getModels()).isEmpty();
+        assertThat(notifications).hasValue(1);
     }
 
     // --- stale results ---

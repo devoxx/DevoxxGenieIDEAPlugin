@@ -84,7 +84,7 @@ public class RouterChatModelFactory implements ChatModelFactory {
     @Override
     public ChatModel createChatModel(@NotNull CustomChatModel customChatModel) {
         return OpenAiChatModel.builder()
-            .baseUrl(baseUrl.get())
+            .baseUrl(readBaseUrl())
             .apiKey(readKey())
             .modelName(customChatModel.getModelName())
             .maxRetries(customChatModel.getMaxRetries())
@@ -100,7 +100,7 @@ public class RouterChatModelFactory implements ChatModelFactory {
     @Override
     public StreamingChatModel createStreamingChatModel(@NotNull CustomChatModel customChatModel) {
         return OpenAiStreamingChatModel.builder()
-            .baseUrl(baseUrl.get())
+            .baseUrl(readBaseUrl())
             .apiKey(readKey())
             .modelName(customChatModel.getModelName())
             .maxTokens(maxTokens(customChatModel))
@@ -149,7 +149,7 @@ public class RouterChatModelFactory implements ChatModelFactory {
             if (gen != generation.get()) {
                 break;
             }
-            String url = joinUrl(baseUrl.get(), endpoint);
+            String url = joinUrl(readBaseUrl(), endpoint);
             try {
                 for (LanguageModel model : RouterCatalogParser.parse(def, client.fetch(url, key))) {
                     merged.putIfAbsent(model.getModelName(), model);
@@ -157,7 +157,8 @@ public class RouterChatModelFactory implements ChatModelFactory {
             } catch (Exception e) {
                 // Besides IOException: a non-JSON body and a key that is no valid header value are runtime exceptions.
                 endpointFailed = true;
-                LOG.warn("Could not fetch " + def.label() + " models from " + url + ": " + safeMessage(e, key));
+                LOG.warn("Could not fetch " + def.label() + " models from " + safeUrl(url, key)
+                        + ": " + safeMessage(e, key));
             }
         }
 
@@ -218,17 +219,58 @@ public class RouterChatModelFactory implements ChatModelFactory {
         return key == null ? "" : key.strip();
     }
 
+    private String readBaseUrl() {
+        String configured = baseUrl.get();
+        return configured == null ? "" : configured.strip();
+    }
+
     private int maxTokens(CustomChatModel customChatModel) {
         return def.maxTokens() != null ? def.maxTokens() : customChatModel.getMaxTokens();
     }
 
-    private static String joinUrl(String baseUrl, String endpoint) {
-        return (baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl) + endpoint;
+    static String joinUrl(String baseUrl, String endpoint) {
+        String base = baseUrl == null ? "" : baseUrl.strip();
+        while (base.endsWith("/")) {
+            base = base.substring(0, base.length() - 1);
+        }
+        return base + endpoint;
+    }
+
+    /** Scrubs the API key, URI userinfo and query/fragment parameters before logging a catalog URL. */
+    static String safeUrl(String url, String key) {
+        if (url == null) {
+            return "";
+        }
+        String scrubbed = key == null || key.isEmpty() ? url : url.replace(key, "***");
+        int fragmentIndex = scrubbed.indexOf('#');
+        if (fragmentIndex >= 0) {
+            scrubbed = scrubbed.substring(0, fragmentIndex);
+        }
+        int queryIndex = scrubbed.indexOf('?');
+        if (queryIndex >= 0) {
+            scrubbed = scrubbed.substring(0, queryIndex) + "?***";
+        }
+        int schemeEnd = scrubbed.indexOf("://");
+        if (schemeEnd >= 0) {
+            int authorityStart = schemeEnd + 3;
+            int pathStart = scrubbed.indexOf('/', authorityStart);
+            int queryStart = scrubbed.indexOf('?', authorityStart);
+            int authorityEnd = pathStart >= 0 ? pathStart : (queryStart >= 0 ? queryStart : scrubbed.length());
+            int atIndex = scrubbed.lastIndexOf('@', authorityEnd - 1);
+            if (atIndex >= authorityStart) {
+                scrubbed = scrubbed.substring(0, authorityStart) + "***@" + scrubbed.substring(atIndex + 1);
+            }
+        }
+        return scrubbed;
     }
 
     /** An exception description for the log, with the key removed in case something echoed it. */
     static String safeMessage(Exception e, String key) {
         String message = e.getMessage();
-        return e.getClass().getSimpleName() + (message == null ? "" : ": " + message.replace(key, "***"));
+        if (message == null) {
+            return e.getClass().getSimpleName();
+        }
+        String scrubbed = key == null || key.isEmpty() ? message : message.replace(key, "***");
+        return e.getClass().getSimpleName() + ": " + scrubbed;
     }
 }

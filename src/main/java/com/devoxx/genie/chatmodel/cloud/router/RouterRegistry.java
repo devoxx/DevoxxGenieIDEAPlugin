@@ -77,6 +77,20 @@ public final class RouterRegistry {
             null,
             null);
 
+    private static final RouterDefinition XINDU = new RouterDefinition(
+            ModelProvider.Xindu,
+            "Xindu",
+            "https://xindu.xyz/v1",
+            List.of("/models"),
+            "xinduKey",
+            "https://xindu.xyz",
+            null,
+            new CatalogFields("name",
+                    List.of("context_length", "top_provider.context_length"),
+                    "pricing.prompt", "pricing.completion", 1_000_000,
+                    "supported_endpoint_types", "openai"),
+            null);
+
     private static final RouterDefinition DEMON_ROUTE = new RouterDefinition(
             ModelProvider.DemonRoute,
             "DemonRoute",
@@ -89,7 +103,7 @@ public final class RouterRegistry {
             null);
 
     private static final List<RouterDefinition> DEFINITIONS =
-            List.of(OPEN_ROUTER, ORCA_ROUTER, UBER_LLM, REQUESTY, WORLD_ROUTER, DEMON_ROUTE);
+            List.of(OPEN_ROUTER, ORCA_ROUTER, UBER_LLM, REQUESTY, WORLD_ROUTER, XINDU, DEMON_ROUTE);
 
     private RouterRegistry() {
     }

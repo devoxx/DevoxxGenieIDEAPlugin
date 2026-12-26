@@ -139,6 +139,37 @@ class RouterCatalogParserTest {
     }
 
     @Test
+    void errorEnvelope_throwsWithoutEchoingBody() {
+        String secret = "sk-secret-token";
+        for (String payload : List.of(
+                "{\"success\":false,\"message\":\"bad key " + secret + "\",\"data\":[]}",
+                "{\"error\":{\"message\":\"invalid " + secret + "\"},\"data\":[]}",
+                "{\"error\":\"denied " + secret + "\",\"data\":[]}",
+                "{\"error\":true,\"data\":[]}")) {
+            assertThatThrownBy(() -> RouterCatalogParser.parse(PLAIN, payload))
+                    .as(payload)
+                    .isInstanceOf(JsonParseException.class)
+                    .message()
+                    .doesNotContain(secret);
+        }
+    }
+
+    @Test
+    void benignErrorPlaceholders_keepValidCatalog() {
+        for (String payload : List.of(
+                "{\"error\":null,\"success\":true,\"data\":[{\"id\":\"ok\"}]}",
+                "{\"error\":false,\"data\":[{\"id\":\"ok\"}]}",
+                "{\"error\":\"  \",\"data\":[{\"id\":\"ok\"}]}",
+                "{\"error\":{},\"data\":[{\"id\":\"ok\"}]}",
+                "{\"error\":[],\"data\":[{\"id\":\"ok\"}]}")) {
+            assertThat(RouterCatalogParser.parse(PLAIN, payload))
+                    .as(payload)
+                    .extracting(LanguageModel::getModelName)
+                    .containsExactly("ok");
+        }
+    }
+
+    @Test
     void providerType_routerMapsToCloud() {
         assertThat(ModelProvider.OpenRouter.getType()).isEqualTo(ModelProvider.Type.ROUTER);
         assertThat(ModelProvider.Cloudflare.getType()).isEqualTo(ModelProvider.Type.ROUTER);

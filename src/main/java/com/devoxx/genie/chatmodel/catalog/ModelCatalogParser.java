@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,13 +30,19 @@ public final class ModelCatalogParser {
     public static @NotNull List<LanguageModel> parse(@NotNull ModelProvider provider, @Nullable CatalogFields fields,
                                                   @NotNull CatalogDefaults defaults, @NotNull String json) {
         JsonElement root = JsonParser.parseString(json);
-        if (!root.isJsonObject() || !root.getAsJsonObject().has("data")
-                || !root.getAsJsonObject().get("data").isJsonArray()) {
+        if (!root.isJsonObject()) {
+            throw new JsonParseException("Catalog has no \"data\" array");
+        }
+        JsonObject rootObject = root.getAsJsonObject();
+        if (isErrorEnvelope(rootObject)) {
+            throw new JsonParseException("Catalog response reported an error");
+        }
+        if (!rootObject.has("data") || !rootObject.get("data").isJsonArray()) {
             throw new JsonParseException("Catalog has no \"data\" array");
         }
 
         List<LanguageModel> models = new ArrayList<>();
-        for (JsonElement element : root.getAsJsonObject().getAsJsonArray("data")) {
+        for (JsonElement element : rootObject.getAsJsonArray("data")) {
             if (element == null || !element.isJsonObject()) {
                 continue;
             }
@@ -47,6 +54,37 @@ public final class ModelCatalogParser {
             models.add(toModel(provider, entry, id, fields, defaults));
         }
         return models;
+    }
+
+    private static boolean isErrorEnvelope(JsonObject root) {
+        JsonElement success = root.get("success");
+        if (success != null && success.isJsonPrimitive() && success.getAsJsonPrimitive().isBoolean()
+                && !success.getAsBoolean()) {
+            return true;
+        }
+        JsonElement error = root.get("error");
+        if (error == null || error.isJsonNull()) {
+            return false;
+        }
+        if (error.isJsonObject()) {
+            return error.getAsJsonObject().size() > 0;
+        }
+        if (error.isJsonArray()) {
+            return error.getAsJsonArray().size() > 0;
+        }
+        if (error.isJsonPrimitive()) {
+            JsonPrimitive primitive = error.getAsJsonPrimitive();
+            if (primitive.isBoolean()) {
+                return primitive.getAsBoolean();
+            }
+            if (primitive.isNumber()) {
+                return primitive.getAsDouble() != 0.0;
+            }
+            if (primitive.isString()) {
+                return !primitive.getAsString().isBlank();
+            }
+        }
+        return false;
     }
 
     private static LanguageModel toModel(ModelProvider provider, JsonObject entry, String id,

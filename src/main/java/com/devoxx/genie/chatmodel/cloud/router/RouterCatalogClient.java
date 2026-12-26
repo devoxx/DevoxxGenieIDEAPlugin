@@ -13,7 +13,12 @@ interface RouterCatalogClient {
 
     String fetch(String url, String apiKey) throws IOException;
 
-    /** A single fast-fail attempt, so an unreachable router degrades quickly instead of tying up the caller. */
+    /**
+     * A single fast-fail attempt, so an unreachable router degrades quickly instead of tying up
+     * the caller. Redirects are disabled so the Bearer key is never forwarded to another path or
+     * stripped onto an unauthenticated redirect target, matching {@code HttpClient.Redirect.NEVER}
+     * used by the chat client.
+     */
     final class OkHttp implements RouterCatalogClient {
 
         private static final OkHttpClient HTTP = new OkHttpClient.Builder()
@@ -21,6 +26,8 @@ interface RouterCatalogClient {
                 .readTimeout(Duration.ofSeconds(5))
                 .writeTimeout(Duration.ofSeconds(5))
                 .retryOnConnectionFailure(false)
+                .followRedirects(false)
+                .followSslRedirects(false)
                 .build();
 
         @Override
