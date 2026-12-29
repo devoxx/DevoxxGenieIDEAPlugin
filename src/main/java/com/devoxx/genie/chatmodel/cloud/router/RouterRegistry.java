@@ -77,6 +77,20 @@ public final class RouterRegistry {
             null,
             null);
 
+    private static final RouterDefinition SIDEHOP = new RouterDefinition(
+            ModelProvider.Sidehop,
+            "Sidehop",
+            "https://api.sidehop.com/v1",
+            List.of("/models"),
+            "sidehopKey",
+            "https://sidehop.com/dashboard/keys/",
+            null,
+            new CatalogFields(null,
+                    List.of("context_length"),
+                    "pricing.input", "pricing.output", 1,
+                    "endpoint", "/v1/chat/completions"),
+            null);
+
     private static final RouterDefinition DEMON_ROUTE = new RouterDefinition(
             ModelProvider.DemonRoute,
             "DemonRoute",
@@ -89,7 +103,7 @@ public final class RouterRegistry {
             null);
 
     private static final List<RouterDefinition> DEFINITIONS =
-            List.of(OPEN_ROUTER, ORCA_ROUTER, UBER_LLM, REQUESTY, WORLD_ROUTER, DEMON_ROUTE);
+            List.of(OPEN_ROUTER, ORCA_ROUTER, UBER_LLM, REQUESTY, WORLD_ROUTER, SIDEHOP, DEMON_ROUTE);
 
     private RouterRegistry() {
     }

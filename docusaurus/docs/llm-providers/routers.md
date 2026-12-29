@@ -2,8 +2,8 @@
 sidebar_position: 4
 sidebar_label: Routers
 title: LLM Routers
-description: Use LLM routers such as OpenRouter, OrcaRouter, UberLLM, Requesty, WorldRouter, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
-keywords: [devoxxgenie, llm router, openrouter, orcarouter, uberllm, requesty, worldrouter, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
+description: Use LLM routers such as OpenRouter, OrcaRouter, UberLLM, Requesty, WorldRouter, Sidehop, DemonRoute and Cloudflare AI Gateway with DevoxxGenie to reach models from many vendors through one API key.
+keywords: [devoxxgenie, llm router, openrouter, orcarouter, uberllm, requesty, worldrouter, sidehop, demonroute, cloudflare, ai gateway, openai-compatible, intellij plugin]
 image: /img/devoxxgenie-social-card.jpg
 ---
 
@@ -22,8 +22,9 @@ Supported routers:
 3. [UberLLM](#uberllm)
 4. [Requesty](#requesty)
 5. [WorldRouter](#worldrouter)
-6. [DemonRoute](#demonroute)
-7. [Cloudflare AI Gateway](#cloudflare-ai-gateway)
+6. [Sidehop](#sidehop)
+7. [DemonRoute](#demonroute)
+8. [Cloudflare AI Gateway](#cloudflare-ai-gateway)
 
 ## How the Routers tab works
 
@@ -150,6 +151,16 @@ Requesty support was contributed by Thibault Jaigu (#1303). It hasn't been teste
 3. Select **WorldRouter** and a chat model in the DevoxxGenie tool window. Use a chat model from the [model catalog](https://worldrouter.ai/models), such as `claude-sonnet-5-5`.
 
 See the catalog for current prices and context limits. DevoxxGenie uses its default context limit and does not import price estimates for this router.
+
+## Sidehop
+
+[Sidehop](https://sidehop.com) is an OpenAI-compatible API for open models, including uncensored ones for security work. DevoxxGenie uses `https://api.sidehop.com/v1` and builds the model list from its `/models` endpoint, keeping chat models only. Context window and prices come from that catalog.
+
+1. Create an API key and add credits. See the [Sidehop docs](https://sidehop.com/docs/).
+2. In the DevoxxGenie settings, open **Routers**, enable **Sidehop** and paste your key.
+3. Pick **Sidehop** and a [model](https://sidehop.com/models/) in the tool window, such as `glm-5.3-flash-uncensored`.
+
+Current prices are on the [pricing page](https://sidehop.com/pricing/).
 
 ## DemonRoute
 
