@@ -31,7 +31,8 @@ class RouterRegistryTest {
     void registry_hasExpectedRouters() {
         assertThat(RouterRegistry.definitions()).extracting(RouterDefinition::provider)
                 .containsExactly(ModelProvider.OpenRouter, ModelProvider.OrcaRouter, ModelProvider.UberLLM,
-                        ModelProvider.Requesty, ModelProvider.WorldRouter, ModelProvider.DemonRoute);
+                        ModelProvider.Requesty, ModelProvider.WorldRouter, ModelProvider.Sidehop,
+                        ModelProvider.DemonRoute);
     }
 
     @Test
@@ -148,6 +149,33 @@ class RouterRegistryTest {
                 .containsExactly("claude-sonnet-5-5", "gpt-5.4-mini");
         assertThat(models).allSatisfy(model ->
                 assertThat(model.getProvider()).isEqualTo(ModelProvider.WorldRouter));
+    }
+
+    @Test
+    void sidehop_readsPricesPerMillionAndKeepsChatModelsOnly() {
+        RouterDefinition def = RouterRegistry.find(ModelProvider.Sidehop).orElseThrow();
+        String catalog = """
+                {"object": "list", "data": [
+                    {"id": "glm-5.3-flash-uncensored", "object": "model", "context_length": 262144,
+                     "pricing": {"input": 0.12, "cached_input": 0.024, "output": 0.4, "unit": "USD per 1M tokens"},
+                     "endpoint": "/v1/chat/completions"},
+                    {"id": "clef-2", "object": "model", "context_length": 16384,
+                     "pricing": {"input": 0.09, "output": 0, "unit": "USD per 1M tokens"},
+                     "endpoint": "/v1/decisions"}
+                ]}
+                """;
+
+        List<LanguageModel> models = RouterCatalogParser.parse(def, catalog);
+
+        // The "decisions" entry isn't a chat model, so it is dropped
+        assertThat(models).extracting(LanguageModel::getModelName).containsExactly("glm-5.3-flash-uncensored");
+        LanguageModel glm = models.get(0);
+        assertThat(glm.getProvider()).isEqualTo(ModelProvider.Sidehop);
+        assertThat(glm.getInputCost()).isEqualTo(0.12);
+        assertThat(glm.getOutputCost()).isEqualTo(0.4);
+        assertThat(glm.getInputMaxTokens()).isEqualTo(262_144);
+        assertThat(def.baseUrl()).isEqualTo("https://api.sidehop.com/v1");
+        assertThat(def.maxTokens()).isNull();
     }
 
     @Test
