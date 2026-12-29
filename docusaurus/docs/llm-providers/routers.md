@@ -154,7 +154,7 @@ See the catalog for current prices and context limits. DevoxxGenie uses its defa
 
 ## Flatkey
 
-[Flatkey](https://docs.flatkey.ai) is an OpenAI-compatible platform that offers models from several vendors, such as DeepSeek, Qwen, GLM, Kimi and Gemini, through one API key.
+[Flatkey](https://docs.flatkey.ai) is an AI infrastructure platform with one API key for image (Nano Banana 3, GPT Image), video (Seedance, Kling) and text models. DevoxxGenie uses the text models, such as Gemini, DeepSeek and Qwen, through the OpenAI-compatible endpoint.
 
 DevoxxGenie talks to `https://router.flatkey.ai/v1` and builds the model list from its `/models` endpoint, keeping text models only. Image, video and audio models are left out. A model that doesn't list a context window is assumed to have 128K. The list has no prices, so the model dropdown shows none and the project scan cost estimate reports $0.00000.
 
