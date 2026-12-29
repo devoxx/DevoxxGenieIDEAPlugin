@@ -77,6 +77,20 @@ public final class RouterRegistry {
             null,
             null);
 
+    private static final RouterDefinition FLATKEY = new RouterDefinition(
+            ModelProvider.Flatkey,
+            "Flatkey",
+            "https://router.flatkey.ai/v1",
+            List.of("/models"),
+            "flatkeyKey",
+            "https://console.flatkey.ai/keys",
+            null,
+            new CatalogFields(null,
+                    List.of("context_length"),
+                    null, null, 1_000_000,
+                    "type", "text"),
+            null);
+
     private static final RouterDefinition DEMON_ROUTE = new RouterDefinition(
             ModelProvider.DemonRoute,
             "DemonRoute",
@@ -89,7 +103,7 @@ public final class RouterRegistry {
             null);
 
     private static final List<RouterDefinition> DEFINITIONS =
-            List.of(OPEN_ROUTER, ORCA_ROUTER, UBER_LLM, REQUESTY, WORLD_ROUTER, DEMON_ROUTE);
+            List.of(OPEN_ROUTER, ORCA_ROUTER, UBER_LLM, REQUESTY, WORLD_ROUTER, FLATKEY, DEMON_ROUTE);
 
     private RouterRegistry() {
     }
