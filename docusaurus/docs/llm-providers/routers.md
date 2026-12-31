@@ -107,7 +107,7 @@ DevoxxGenie talks to `https://api.martllm.com/v1` and builds the model list from
 ### Configuration
 
 - **API Key**: Your MartLLM API key (keys saved under the old UberLLM name keep working)
-- **Model**: Model ids use the `vendor/model` form, such as `deepseek/deepseek-v3.2` or `anthropic/claude-sonnet-4.5`
+- **Model**: Model ids use the `vendor/model` form, such as `deepseek/deepseek-v3.2` or `google/gemini-3-flash-preview`
 - **Parameters**: Temperature, Top P, and the max output tokens from your chat model settings
 
 *Check the [MartLLM model list](https://martllm.com/models?ref=agent:devoxxgenie) for current rates.*
