@@ -28,7 +28,7 @@ public enum ModelProvider {
     Google("Google", Type.CLOUD),
     OpenRouter("OpenRouter", Type.ROUTER),
     OrcaRouter("OrcaRouter", Type.ROUTER),
-    UberLLM("UberLLM", Type.ROUTER),
+    UberLLM("MartLLM", Type.ROUTER, "UberLLM"),
     Requesty("Requesty", Type.ROUTER),
     WorldRouter("WorldRouter", Type.ROUTER),
     DemonRoute("DemonRoute", Type.ROUTER),

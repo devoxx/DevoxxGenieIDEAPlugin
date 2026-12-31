@@ -125,8 +125,10 @@ class RouterRegistryTest {
         assertThat(deepseek.getInputCost()).isEqualTo(0.0286);
         assertThat(deepseek.getOutputCost()).isEqualTo(0.0418);
         assertThat(deepseek.getInputMaxTokens()).isEqualTo(160_000);
-        assertThat(def.baseUrl()).isEqualTo("https://api.uberllm.dev/v1");
-        assertThat(def.keyUrl()).isEqualTo("https://uberllm.dev/dashboard/keys");
+        assertThat(def.baseUrl()).isEqualTo("https://api.martllm.com/v1");
+        assertThat(def.label()).isEqualTo("MartLLM");
+        assertThat(def.keyUrl()).isEqualTo("https://martllm.com/signup?ref=agent:devoxxgenie&next=/dashboard/keys");
+        assertThat(def.credentialSubKey()).isEqualTo("uberLlmKey");
         assertThat(def.maxTokens()).isNull();
     }
 

@@ -71,7 +71,7 @@ The plugin processes user prompts through a layered architecture:
 
 **Cloud Providers**: anthropic, azureopenai, bedrock, deepinfra, deepseek, google, grok, groq, mistral, openai
 
-**Routers** (generic path, defined in `chatmodel/cloud/router/RouterRegistry`): openrouter, orcarouter, uberllm, requesty, demonroute
+**Routers** (generic path, defined in `chatmodel/cloud/router/RouterRegistry`): openrouter, orcarouter, martllm (enum `UberLLM`), requesty, demonroute
 
 **Local Providers**: ollama, lmstudio, customopenai
 

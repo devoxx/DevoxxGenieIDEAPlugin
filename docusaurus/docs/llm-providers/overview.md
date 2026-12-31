@@ -3,7 +3,7 @@ sidebar_position: 1
 sidebar_label: Overview
 title: LLM Providers Overview - DevoxxGenie Documentation
 description: A comprehensive guide to all LLM providers supported by DevoxxGenie, including local and cloud-based options, with comparison of features and capabilities.
-keywords: [devoxxgenie, intellij plugin, llm providers, llm router, openrouter, orcarouter, uberllm, requesty, demonroute, openai, anthropic, local llm, cloud llm, grok, mistral, ollama, kimi, glm, zhipu]
+keywords: [devoxxgenie, intellij plugin, llm providers, llm router, openrouter, orcarouter, martllm, requesty, demonroute, openai, anthropic, local llm, cloud llm, grok, mistral, ollama, kimi, glm, zhipu]
 image: /img/devoxxgenie-social-card.jpg
 ---
 
@@ -66,7 +66,7 @@ Routers are gateways that reach models from many vendors through one API key. Th
 Supported routers (settings tab **Routers**):
 - [OpenRouter](routers.md#openrouter)
 - [OrcaRouter](routers.md#orcarouter)
-- [UberLLM](routers.md#uberllm)
+- [MartLLM](routers.md#martllm)
 - [Requesty](routers.md#requesty)
 - [DemonRoute](routers.md#demonroute)
 - [Cloudflare AI Gateway](routers.md#cloudflare-ai-gateway) (one key for every provider behind your gateway)

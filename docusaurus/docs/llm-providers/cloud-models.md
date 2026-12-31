@@ -393,7 +393,7 @@ Amazon Bedrock is an **optional provider** that must be manually enabled in Devo
 
 ## Routers
 
-OpenRouter, OrcaRouter, UberLLM, Requesty, DemonRoute and Cloudflare AI Gateway have their own page: see [LLM Routers](routers.md).
+OpenRouter, OrcaRouter, MartLLM, Requesty, DemonRoute and Cloudflare AI Gateway have their own page: see [LLM Routers](routers.md).
 
 ## Choosing a Cloud Provider
 

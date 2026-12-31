@@ -195,14 +195,14 @@ class LLMProvidersRouterSettingsTest {
                 .filter(text -> text.endsWith(" API Key"))
                 .toList();
         assertThat(apiKeyRows).containsExactly(
-                "OpenRouter API Key", "Cloudflare API Key", "OrcaRouter API Key", "UberLLM API Key",
+                "OpenRouter API Key", "Cloudflare API Key", "OrcaRouter API Key", "MartLLM API Key",
                 "Requesty API Key", "WorldRouter API Key", "DemonRoute API Key");
     }
 
     @Test
     void everyRouterRow_hasUrlField_prefilledWithDefaultBaseUrl() {
         configurable();
-        assertThat(tabText("Routers")).contains("UberLLM URL", "OrcaRouter URL");
+        assertThat(tabText("Routers")).contains("MartLLM URL", "OrcaRouter URL");
         for (RouterDefinition def : RouterRegistry.definitions()) {
             LLMProvidersComponent.RouterRow row = component().getRouterRows().get(def.provider());
             assertThat(row.url().getText()).as("URL for %s", def.label()).isEqualTo(def.baseUrl());
